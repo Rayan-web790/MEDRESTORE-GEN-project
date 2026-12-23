@@ -1,7 +1,7 @@
 import csv, os, json
 from collections import defaultdict, Counter
 
-ROOT = "F:/MedRestore Gen project"
+ROOT = os.environ.get("MEDRESTORE_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 OUT_DIR = os.path.join(ROOT, "reports/research_continuation/stage2d")
 os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -316,7 +316,7 @@ No matching based solely on scanner model, slice count, anatomy, or image appear
 
 ### Key finding: All 49 patients confirmed as TCIA subjects
 
-Every local patient (<LOCAL_PATIENT_ID> through <LOCAL_PATIENT_ID>) has an exact StudyInstanceUID match and exact SeriesInstanceUID match for both full-dose and low-dose series against the official TCIA metadata. Image counts match exactly. This confirms all 49 patients are TCIA subjects in the LDCT-and-Projection-data collection.
+Every local patient (all local cohort subjects) has an exact StudyInstanceUID match and exact SeriesInstanceUID match for both full-dose and low-dose series against the official TCIA metadata. Image counts match exactly. This confirms all 49 patients are TCIA subjects in the LDCT-and-Projection-data collection.
 
 ### Scanner model finding
 
@@ -385,7 +385,7 @@ All 49 local patients are confirmed TCIA subjects in the LDCT-and-Projection-dat
 
 | Classification | Count | Patients |
 |---|---|---|
-| TCIA_MATCH_CONFIRMED | 49 | All 49 patients (<LOCAL_PATIENT_ID>-<LOCAL_PATIENT_ID>) |
+| TCIA_MATCH_CONFIRMED | 49 | All 49 patients (all local cohort subjects) |
 
 ### Scanner-model consistency
 

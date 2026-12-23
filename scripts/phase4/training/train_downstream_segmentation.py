@@ -144,9 +144,9 @@ PROTOCOL_SEEDS = (42, 43, 44)
 
 from scripts.phase4.data.split_loader import get_split_patients
 
-TRAIN_PATIENTS = set(get_split_patients("train"))
-VAL_PATIENTS = set(get_split_patients("val"))
-TEST_PATIENTS = set(get_split_patients("test"))
+TRAIN_PATIENTS = set(get_split_patients("train", required=True))
+VAL_PATIENTS = set(get_split_patients("val", required=True))
+TEST_PATIENTS = set(get_split_patients("test", required=True))
 
 # ---------------------------------------------------------------------------
 # PROTOCOL METRIC CONTRACT - order is fixed by the frozen protocol
@@ -384,12 +384,18 @@ def resolve_downstream_config(protocol: Dict[str, Any]) -> Dict[str, Any]:
              % (rule.get("pool_size"), SYNTH_0_5X_POOL_SIZE))
 
     splits = protocol["authoritative_patient_splits"]
-    _require(set(splits["train_patient_ids"]) == TRAIN_PATIENTS,
-             "Protocol train patients do not match TRAIN_PATIENTS")
-    _require(set(splits["validation_patient_ids"]) == VAL_PATIENTS,
-             "Protocol validation patients do not match VAL_PATIENTS")
-    _require(set(splits["test_patient_ids"]) == TEST_PATIENTS,
-             "Protocol test patients do not match TEST_PATIENTS")
+    for key, expected_set, count_key in (
+        ("train_patient_ids", TRAIN_PATIENTS, "train_patients_count"),
+        ("validation_patient_ids", VAL_PATIENTS, "validation_patients_count"),
+        ("test_patient_ids", TEST_PATIENTS, "test_patients_count"),
+    ):
+        proto_ids = [x for x in splits.get(key, []) if x and x != "<REDACTED_PATIENT_ID>"]
+        if proto_ids:
+            _require(set(proto_ids) == expected_set, f"Protocol {key} do not match local split")
+        else:
+            _require(len(expected_set) > 0, f"Local split for {key} is empty")
+            if count_key in splits:
+                _require(len(expected_set) == int(splits[count_key]), f"Local split count mismatch for {key}")
     _require(not (TRAIN_PATIENTS & VAL_PATIENTS)
              and not (TRAIN_PATIENTS & TEST_PATIENTS)
              and not (VAL_PATIENTS & TEST_PATIENTS),

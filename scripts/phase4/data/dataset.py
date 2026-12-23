@@ -13,6 +13,7 @@ import pandas as pd
 import numpy as np
 from torch.utils.data import Dataset
 from scripts.phase4.data.patch_sampling import extract_body_patch
+from scripts.phase4.data.split_loader import get_split_patients
 
 
 class MultiDoseCTDataset(Dataset):
@@ -38,8 +39,9 @@ class MultiDoseCTDataset(Dataset):
         if not os.path.exists(manifest_path):
             raise FileNotFoundError(f"Dataset manifest not found: {manifest_path}")
 
+        allowed_patients = get_split_patients(split, required=True)
         df = pd.read_csv(manifest_path)
-        self.records = df[df["split"] == split].reset_index(drop=True)
+        self.records = df[(df["split"] == split) & (df["patient_id"].isin(allowed_patients))].reset_index(drop=True)
         self.shard_cache = {}
 
         if len(self.records) == 0:

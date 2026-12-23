@@ -1,7 +1,7 @@
 import csv, os, json
 from collections import Counter, defaultdict
 
-ROOT = "F:/MedRestore Gen project"
+ROOT = os.environ.get("MEDRESTORE_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 STAGE2D = os.path.join(ROOT, "reports/research_continuation/stage2d")
 OUT_DIR = os.path.join(ROOT, "reports/research_continuation/stage2d1")
 os.makedirs(OUT_DIR, exist_ok=True)

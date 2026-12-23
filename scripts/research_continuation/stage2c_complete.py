@@ -3,7 +3,7 @@ import numpy as np
 import pydicom
 from collections import defaultdict, Counter
 
-ROOT = "F:/MedRestore Gen project"
+ROOT = os.environ.get("MEDRESTORE_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 META = os.path.join(ROOT, "reports/research_continuation/existing_dicoms_metadata.csv")
 MAPPING = os.path.join(ROOT, "reports/research_continuation/existing_patient_mapping.csv")
 PROV = os.path.join(ROOT, "reports/research_continuation/provenance_verification.csv")

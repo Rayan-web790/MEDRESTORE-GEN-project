@@ -19,7 +19,7 @@ from typing import Iterable, Mapping, Optional, Sequence
 
 from scripts.phase4.data.split_loader import get_split_patients
 
-TEST_PATIENTS = tuple(sorted(get_split_patients("test")))
+TEST_PATIENTS = tuple(sorted(get_split_patients("test", required=True)))
 EXPECTED_TEST_SLICES: dict[str, tuple[int, ...]] = {}
 EXPECTED_DOSES = {
     "sim_dose_10pct": 0.10,
@@ -27,7 +27,7 @@ EXPECTED_DOSES = {
 }
 EXPECTED_RECORD_COUNT = 100
 EXPECTED_SPLIT = "test"
-FORBIDDEN_PATIENTS = frozenset(get_split_patients("train") | get_split_patients("val"))
+FORBIDDEN_PATIENTS = frozenset(get_split_patients("train", required=True) | get_split_patients("val", required=True))
 
 
 class InventoryError(ValueError):

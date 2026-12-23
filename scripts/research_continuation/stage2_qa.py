@@ -6,7 +6,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from collections import defaultdict
 
-ROOT = "F:/MedRestore Gen project"
+ROOT = os.environ.get("MEDRESTORE_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 META = os.path.join(ROOT, "reports/research_continuation/existing_dicoms_metadata.csv")
 MAPPING = os.path.join(ROOT, "reports/research_continuation/existing_patient_mapping.csv")
 OUT_DIR = os.path.join(ROOT, "reports/research_continuation")

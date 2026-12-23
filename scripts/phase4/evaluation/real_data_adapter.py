@@ -32,8 +32,8 @@ from scripts.phase4.data.split_loader import get_split_patients
 
 MANIFEST_PATH = "datasets/processed/phase4_multidose/dataset_manifest.csv"
 MANIFEST_SHA256 = "ba41200fbb1fb49f293b9aa267f2901306debf0eae5413e3b095a4dcfea12cf8"
-VAL_PATIENTS = tuple(sorted(get_split_patients("val")))
-TRAIN_PATIENTS = get_split_patients("train")
+VAL_PATIENTS = tuple(sorted(get_split_patients("val", required=True)))
+TRAIN_PATIENTS = get_split_patients("train", required=True)
 TEST_PATIENT_SET = frozenset(TEST_PATIENTS)
 ALL_PATIENTS = frozenset(TRAIN_PATIENTS | TEST_PATIENT_SET | frozenset(VAL_PATIENTS))
 DOSE_CONDITIONS = {

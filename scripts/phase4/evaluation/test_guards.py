@@ -22,9 +22,9 @@ import torch
 
 from scripts.phase4.data.split_loader import get_split_patients
 
-TEST_PATIENTS = get_split_patients("test")
-VAL_PATIENTS = get_split_patients("val")
-TRAIN_PATIENTS = get_split_patients("train")
+TEST_PATIENTS = get_split_patients("test", required=True)
+VAL_PATIENTS = get_split_patients("val", required=True)
+TRAIN_PATIENTS = get_split_patients("train", required=True)
 
 GRANT_ENV_VAR = "MEDRESTORE_TEST_ACCESS_TOKEN"
 

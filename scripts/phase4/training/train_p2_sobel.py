@@ -56,7 +56,7 @@ from scripts.phase4.data.split_loader import get_split_patients
 
 TRAIN_PATIENTS_EXPECTED = 39
 VAL_PATIENTS_EXPECTED = 5
-TEST_PATIENTS_FORBIDDEN = get_split_patients("test")
+TEST_PATIENTS_FORBIDDEN = get_split_patients("test", required=True)
 
 PROTECTED_DIRS = (
     "checkpoints/phase4/baseline_p2",
