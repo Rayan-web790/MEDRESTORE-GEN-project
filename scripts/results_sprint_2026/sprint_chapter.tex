@@ -1,0 +1,100 @@
+\chapter{Résultats du sprint expérimental de décembre 2026}
+
+\section{Portée et données utilisées}
+
+Ce chapitre présente les résultats réellement calculés pendant le sprint. Les modèles sont évalués sur la partition de validation à 50 tranches (patients <LOCAL_PATIENT_ID>, <LOCAL_PATIENT_ID>, <LOCAL_PATIENT_ID>, <LOCAL_PATIENT_ID>, <LOCAL_PATIENT_ID>) puis, une seule fois, sur les cinq patients de test tenu hors échantillon (<LOCAL_PATIENT_ID>, <LOCAL_PATIENT_ID>, <LOCAL_PATIENT_ID>, <LOCAL_PATIENT_ID>, <LOCAL_PATIENT_ID>). Les images d'entrée sont des séries TDM basse dose réelles du TCIA (paires pleine dose / basse dose appariées), et non des conditions simulées par comptage de photons. La fraction de dose passée au conditionnement des modèles P2 est fixée à 0,25 pour ces séries réelles, faute de fraction connue ; cette hypothèse est documentée comme limitation.
+
+Les points de contrôle ont été sélectionnés exclusivement sur la perte L1 de validation, sur le même support spatial pour les quatre bras. Le tableau~\ref{tab:ckptsel} résume la sélection.
+
+\begin{table}[htbp]
+\centering
+\caption{Sélection des points de contrôle sur la validation à 50 tranches (L1 normalisée, masque corps).}
+\label{tab:ckptsel}
+\begin{tabular}{lcc}
+\toprule
+Bras & Point de contrôle retenu & L1 validation \\
+\midrule
+P2 & étape 3125 & 0,0448 \\
+P2+Sobel & étape 3125 & 0,0452 \\
+RED-CNN & étape 9375 & 0,0526 \\
+NLM & filtre fixe & 0,0593 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Résultats de validation (50 tranches)}
+
+\begin{table}[htbp]
+\centering
+\caption{Moyennes par patient sur la validation à 50 tranches (5 patients).}
+\label{tab:val50}
+\begin{tabular}{lcccccc}
+\toprule
+Bras & L1 corps & MAE corps (UH) & PSNR corps (dB) & SSIM fond rempli & MAE contour & MAE hors corps (UH) \\
+\midrule
+NLM & 0,0593 & 74,16 & 27,88 & 0,7767 & 0,2245 & 63,18 \\
+P2 (ét. 3125) & 0,0448 & 55,95 & 30,70 & 0,8149 & 0,1687 & 32,38 \\
+P2+Sobel (ét. 3125) & 0,0452 & 56,55 & 30,62 & 0,8155 & 0,1519 & 30,74 \\
+RED-CNN (ét. 9375) & 0,0526 & 65,77 & 29,21 & 0,7754 & 0,1715 & 25,96 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Résultats de test tenu hors échantillon (évaluation unique)}
+
+\begin{table}[htbp]
+\centering
+\caption{Moyennes par patient sur les cinq patients de test (50 tranches chacun).}
+\label{tab:test50}
+\begin{tabular}{lcccccc}
+\toprule
+Bras & L1 corps & MAE corps (UH) & PSNR corps (dB) & SSIM fond rempli & MAE contour & MAE hors corps (UH) \\
+\midrule
+NLM & 0,0589 & 73,65 & 27,62 & 0,7910 & 0,2161 & 61,68 \\
+P2 (ét. 3125) & 0,0457 & 57,09 & 30,49 & 0,8249 & 0,1647 & 31,63 \\
+P2+Sobel (ét. 3125) & 0,0461 & 57,67 & 30,41 & 0,8253 & 0,1486 & 30,08 \\
+RED-CNN (ét. 9375) & 0,0541 & 67,65 & 28,99 & 0,7836 & 0,1695 & 25,46 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sur le test, P2 reste le meilleur pour la fidélité d'intensité (L1 corps 0,0457, PSNR 30,49 dB), tandis que P2+Sobel conserve le meilleur MAE de contour (0,1486). RED-CNN se situe entre les deux pour le contour mais reste en retrait pour l'intensité. NLM est le moins performant sur l'ensemble des métriques.
+
+\section{Analyse du spectre de puissance du bruit (NPS)}
+
+La NPS radiale a été calculée sur 25 tranches de test (5 par patient), avec une région d'intérêt centrale de 128$\times$128 pixels, retrait de la moyenne, fenêtrage de Hann et normalisation par l'espacement physique. Le tableau~\ref{tab:nps} résume la puissance moyenne par bande de fréquence.
+
+\begin{table}[htbp]
+\centering
+\caption{Puissance NPS moyenne par bande de fréquence spatiale.}
+\label{tab:nps}
+\begin{tabular}{lccc}
+\toprule
+Condition & Basse fréquence ($<$0,2 cyc/mm) & Moyenne (0,2--0,5) & Haute ($\geq$0,5) \\
+\midrule
+Pleine dose & 0,945 & 0,0016 & 0,00023 \\
+Basse dose (entrée) & 0,890 & 0,0065 & 0,00315 \\
+P2 restauré & 0,906 & 0,0010 & 0,000012 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La basse dose présente une puissance élevée en haute fréquence, conformément à un bruit de type Poisson dans le domaine des projections. P2 réduit fortement la puissance haute fréquence (de 0,00315 à 0,000012), au prix d'une légère modification de la puissance basse fréquence. Cette observation est cohérente avec l'hypothèse B50f : la restauration par régression lisse le bruit fin, ce qui améliore les métriques d'intensité mais peut altérer la texture fine.
+
+\section{Écart HU hors corps (Workstream 4)}
+
+Sur 49 patients (échantillon de 5 tranches par patient), la différence moyenne pleine dose moins basse dose est de $-36,6$ UH dans les régions hors corps (air) et de $-2,5$ UH dans le corps. Les voxels hors corps sont donc systématiquement plus élevés en basse dose d'environ 36 UH. Cet écart est attribuable à la reconstruction et/ou au traitement spécifique au scanner, et non à une correction arbitraire. Les données restent utilisables pour les comparaisons relatives entre modèles, mais l'interprétation des valeurs absolues dans l'air doit être prudente.
+
+\section{Faisabilité : TotalSegmentator et FoundDiff/CoreDiff}
+
+TotalSegmentator n'est pas installé et ses poids ne sont pas disponibles localement. Aucune expérience aval anatomique par TotalSegmentator n'a été exécutée. FoundDiff et CoreDiff ne sont présents ni comme code ni comme poids pré-entraînés dans le dépôt. Une comparaison équitable n'a donc pas été réalisée dans ce sprint.
+
+\section{Limitations}
+
+\begin{itemize}
+\item Une seule graine (42) par pli ; pas de répétition multi-graine.
+\item La fraction de dose pour les séries TCIA réelles est inconnue ; la valeur 0,25 est utilisée comme approximation pour le conditionnement.
+\item Les métriques aval utilisent des pseudo-étiquettes par seuillage HU, pas des annotations d'experts.
+\item Les plis 2 à 5 n'ont pas été entraînés dans ce sprint ; seuls les résultats du pli 1 sont présentés.
+\item Aucune validation clinique : cohortes de cinq patients, résultats exploratoires.
+\end{itemize}

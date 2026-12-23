@@ -1,0 +1,128 @@
+# MedRestore Gen — Phase 4.0.2 Experiment Plan Configuration
+# Time-Efficient Multi-Dose Residual Diffusion Restoration Plan
+
+version: "1.0.0"
+date: "2026-11-15"
+project: "MedRestore Gen"
+status: "FROZEN_PLAN_PRE_TRAINING"
+
+# Data Subsetting Specification (490 Reference Slices, 49 Patients)
+dataset:
+  full_cohort_manifest: "datasets/processed/phase3b/full_cohort_pairs_manifest.csv"
+  subset_manifest: "reports/phase4_dose_simulation/subset_sampling_manifest.csv"
+  num_patients_train: 39
+  num_patients_val: 5
+  num_patients_test: 5
+  slices_per_patient: 10
+  total_reference_slices: 490
+  dose_conditions:
+    dose_25pct:
+      name: "sim_dose_25pct"
+      I0: 25000.0
+      label: "25% incident photon-count proxy"
+    dose_10pct:
+      name: "sim_dose_10pct"
+      I0: 10000.0
+      label: "10% incident photon-count proxy"
+    native_low:
+      name: "native_clinical_low_dose"
+      I0: 0.0
+      label: "Native clinical low-dose CT"
+
+# Image Preprocessing & Normalization (Frozen Production Formula)
+preprocessing:
+  canonical_hu_window: [-1000.0, 1500.0]
+  norm_range: [-1.0, 1.0]
+  patch_size: [128, 128]
+  body_mask_hu_threshold: -900.0
+  soft_tissue_hu_range: [-200.0, 200.0]
+
+# Model Architectures
+models:
+  backbone:
+    name: "LightweightUNet"
+    in_channels: 2
+    out_channels: 1
+    base_channels: 64
+    channel_multipliers: [1, 2, 4]
+    norm_groups: 32
+    time_embedding_dim: 128
+    dose_embedding_dim: 128
+    attention_resolutions: [16]  # Bottleneck only
+    dropout: 0.0
+
+  pipelines:
+    direct_unet:
+      type: "deterministic"
+      loss: "smooth_l1"
+      input: "y"
+      target: "x"
+
+    model_a_cond_ddpm:
+      type: "diffusion_intensity"
+      loss: "mse"
+      input: ["x_t", "y"]
+      target: "noise_eps"
+
+    model_b_res_ddpm:
+      type: "diffusion_residual"
+      loss: "mse"
+      input: ["r_t", "y"]
+      target: "noise_eps"
+      reconstruction: "y + r_hat"
+
+    model_c_contour_res_ddpm:
+      type: "diffusion_contour_residual"
+      loss: "mse_plus_sobel_contour"
+      lambda_contour: 0.10
+      input: ["r_t", "y"]
+      target: "noise_eps"
+      reconstruction: "y + r_hat"
+
+# Diffusion Schedule
+diffusion:
+  schedule: "cosine"
+  timesteps: 1000
+  beta_start: 0.0001
+  beta_end: 0.02
+  inference_method: "DDIM"
+  inference_steps: 25
+
+# Training Optimization (Engineered for GTX 1060 6GB)
+training:
+  device: "cuda"
+  precision: "fp32"  # Verified: uses only 324 MB VRAM; AMP not needed
+  batch_size: 1
+  gradient_accumulation_steps: 16
+  effective_batch_size: 16
+  learning_rate: 0.0001
+  min_learning_rate: 0.000001
+  lr_schedule: "cosine"
+  weight_decay: 0.0001
+  optimizer: "AdamW"
+  total_steps: 100000
+  warmup_steps: 2000
+  validation_frequency_steps: 5000
+  checkpoint_frequency_steps: 10000
+  best_checkpoint_metric: "val_soft_tissue_mae"
+
+# Evaluation Specification
+evaluation:
+  test_patient_ids: ["<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>"]
+  test_slices_count: 50
+  aggregation: "hierarchical_patient_level"
+  confidence_interval: 0.95  # Student's t, df=4, t=2.776
+  metrics:
+    - "mae_hu"
+    - "rmse_hu"
+    - "psnr_db"
+    - "ssim"
+    - "contour_preservation_error"
+    - "false_contour_hallucination_proxy"
+    - "diffusion_sample_variance"
+    - "inference_time_sec"
+
+reproducibility:
+  seed: 42
+  cudnn_deterministic: true
+  cudnn_benchmark: false

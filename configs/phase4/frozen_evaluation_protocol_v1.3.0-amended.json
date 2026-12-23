@@ -1,0 +1,358 @@
+{
+  "protocol_name": "MedRestore Gen \u2014 Phase 4.8 Frozen Evaluation & Experimental Protocol",
+  "protocol_version": "1.3.0-amended",
+  "freeze_timestamp_utc": "2026-11-17T23:05:00Z",
+  "amendment_history": [
+    {
+      "version": "1.1.0-amended",
+      "amendment_timestamp_utc": "2026-11-18T00:00:00Z",
+      "amended_by": "phase4_8_1_downstream_experiment_readiness_audit",
+      "changes": [
+        "Added COND_5 (synth_1.0x_lambda_0.00) to downstream_augmentation_matrix for head-to-head comparator between contour-regularized (\u03bb=0.05) and pure-MSE (\u03bb=0.00) generators in downstream segmentation task.",
+        "Added Model A Final and Model B Final SHA-256 hashes and file sizes to frozen_model_registry.",
+        "Updated downstream_augmentation_matrix total runs to 15 (5 conditions \u00d7 3 seeds).",
+        "Corrected task description to threshold-derived CT attenuation compartment segmentation."
+      ]
+    },
+    {
+      "version": "1.2.0-amended",
+      "amendment_timestamp_utc": "2026-11-18T14:20:00Z",
+      "previous_version": "1.1.0-amended",
+      "previous_sha256": "f0e075f5013c4a0c4cacc5ddbc7d3d3b02debbee0a27aab5ea475386c765e5a4",
+      "amended_by": "phase4_8_3_six_condition_execution_verification",
+      "reason": "Phase 4.8.2 audit identified missing factorial condition: Model C \u03bb=0.00 was evaluated at 1.0x only while \u03bb=0.05 was evaluated at 0.5x and 1.0x. Added COND_5 (synth_0.5x_lambda_0.00) and re-indexed COND_6 (synth_1.0x_lambda_0.00) to complete a balanced 2x2 factorial design (\u03bb in {0.05, 0.00} x ratio in {0.5x, 1.0x}) with 18 total runs. Corrected P1 NLM script path to scripts/phase4/analysis/evaluate_baseline_p1_nlm.py. Added per-class and mean IoU metrics.",
+      "changes": [
+        "Added COND_5: synth_0.5x_lambda_0.00 (390 synthetic slices, seeds 42, 43, 44).",
+        "Re-indexed COND_6: synth_1.0x_lambda_0.00 (780 synthetic slices, seeds 42, 43, 44).",
+        "Updated downstream_augmentation_matrix total_runs from 15 to 18.",
+        "Corrected COND_2 generator_script path to scripts/phase4/analysis/evaluate_baseline_p1_nlm.py.",
+        "Added per-class IoU and mean IoU to downstream evaluation metrics list."
+      ]
+    },
+    {
+      "version": "1.3.0-amended",
+      "amendment_timestamp_utc": "2026-11-18T14:40:00Z",
+      "previous_version": "1.2.0-amended",
+      "previous_sha256": "0b144deb95b97db5b2d56da44d52acc56bf82ec45464b3a8c02b204047944f1f",
+      "amended_by": "phase4_8_5_synthetic_data_and_pipeline_integration",
+      "reason": "Resolved COND_2 metadata omission identified in Phase 4.8.4 audit: added explicit total_items_per_epoch: 1560 and classical_ratio: 1.0 to COND_2 (real_classical) to eliminate ambiguity regarding epoch size (780 real + 780 classical slices).",
+      "changes": [
+        "Added total_items_per_epoch: 1560 to COND_2 in downstream_augmentation_matrix.",
+        "Added classical_ratio: 1.0 to COND_2 to explicitly define 1:1 mixture with real training data."
+      ]
+    }
+  ],
+  "status": "LOCKED_PRE_TEST",
+  "authoritative_patient_splits": {
+    "train_patient_ids": [],
+    "train_patient_count": 39,
+    "validation_patient_ids": [],
+    "validation_patient_count": 5,
+    "test_patient_ids": [],
+    "test_patient_count": 5,
+    "test_isolation_rule": "ZERO_PIXEL_ACCESS_ENFORCED_UNTIL_MANUAL_USER_AUTHORIZATION"
+  },
+  "authoritative_manifests": {
+    "patient_split_csv": {
+      "path": "datasets/manifests/patient_split.csv",
+      "sha256": "dcf5ac6717399c1ddcf148e2e5baa2ca622407a00759f4398253204c9f6ab787"
+    },
+    "dataset_manifest_csv": {
+      "path": "datasets/processed/phase4_multidose/dataset_manifest.csv",
+      "sha256": "ba41200fbb1fb49f293b9aa267f2901306debf0eae5413e3b095a4dcfea12cf8"
+    }
+  },
+  "frozen_model_registry": {
+    "primary_generative_model": {
+      "model_id": "model_c_lambda_0.05_final",
+      "role": "Primary Generative Candidate (Restoration & Downstream Augmentation)",
+      "architecture": "ModelC_ContourResidualDDPM",
+      "checkpoint_path": "checkpoints/phase4/model_c_lambda_0.05/checkpoint_step_12500.pt",
+      "sha256": "fd66932ae7ae597fb5bf4f889f55aa9aec021f2559878e037c5d2c33f1bc26c8",
+      "file_size_bytes": 99509155,
+      "microbatches": 100000,
+      "optimizer_steps": 12500,
+      "trainable_parameters": 8276993,
+      "lambda_contour": 0.05,
+      "precision": "float32"
+    },
+    "nominal_diffusion_comparator": {
+      "model_id": "model_c_lambda_0.10_final",
+      "role": "Nominal Generative Reference (Historical Phase 4 Specification)",
+      "architecture": "ModelC_ContourResidualDDPM",
+      "checkpoint_path": "checkpoints/phase4/model_c/checkpoint_step_12500.pt",
+      "sha256": "90fab8330d4312ed2fa982ea2299b38e6f6bf0e85c3f3ed653d9fe7c0f810c91",
+      "file_size_bytes": 99509155,
+      "microbatches": 100000,
+      "optimizer_steps": 12500,
+      "trainable_parameters": 8276993,
+      "lambda_contour": 0.1,
+      "precision": "float32"
+    },
+    "direct_regression_baseline": {
+      "model_id": "baseline_p2_final",
+      "role": "Best Pixel-Restoration Baseline (Conditional Mean Fidelity Upper Bound)",
+      "architecture": "BaselineP2_DirectRegressionUNet",
+      "checkpoint_path": "checkpoints/phase4/baseline_p2/checkpoint_step_12500.pt",
+      "sha256": "3ec883e0201907dd66fa01a5903a56b79ba226be13e4173e58ecb39b5357a339",
+      "file_size_bytes": 99304123,
+      "microbatches": 100000,
+      "optimizer_steps": 12500,
+      "trainable_parameters": 8259905,
+      "loss_function": "StandardL1",
+      "precision": "float32"
+    },
+    "historical_model_inventory": {
+      "model_a_final": {
+        "model_id": "model_a_final",
+        "role": "Phase 4 Historical Baseline \u2014 Model A",
+        "checkpoint_path": "checkpoints/phase4/model_a/checkpoint_step_12500.pt",
+        "sha256": "f809de3bcb90bace801d2dc36de2b144983c79e222861f239e35e22911512b83",
+        "file_size_bytes": 99508171,
+        "microbatches": 100000,
+        "optimizer_steps": 12500
+      },
+      "model_b_final": {
+        "model_id": "model_b_final",
+        "role": "Phase 4 Historical Baseline \u2014 Model B",
+        "checkpoint_path": "checkpoints/phase4/model_b/checkpoint_step_12500.pt",
+        "sha256": "5b08088e899848cea3db20a8becdfa35ee5be29cfaf985fbbd80d895ebb3235b",
+        "file_size_bytes": 99508171,
+        "microbatches": 100000,
+        "optimizer_steps": 12500
+      }
+    },
+    "ablation_sensitivity_comparators": {
+      "lambda_0.00_final": {
+        "model_id": "model_c_lambda_0.00_final",
+        "role": "Pure MSE Residual DDPM Ablation (No Contour Regularization)",
+        "checkpoint_path": "checkpoints/phase4/model_c_lambda_0.00/checkpoint_step_12500.pt",
+        "sha256": "216a1a9819c4b092e605df2fc2626d8b8e49e43d92ed875a429627649b088211",
+        "lambda_contour": 0.0
+      },
+      "lambda_0.20_final": {
+        "model_id": "model_c_lambda_0.20_final",
+        "role": "High Contour Regularization Sensitivity Ablation",
+        "checkpoint_path": "checkpoints/phase4/model_c_lambda_0.20/checkpoint_step_12500.pt",
+        "sha256": "918c0bd08b74a15e4a9e4b3ba4396ab8f93b6f2864cecd44ada557727e27c4da",
+        "lambda_contour": 0.2
+      }
+    }
+  },
+  "frozen_preprocessing_and_normalization": {
+    "hu_clamping_min": -1000.0,
+    "hu_clamping_max": 1500.0,
+    "normalization_range": [
+      -1.0,
+      1.0
+    ],
+    "norm_to_hu_formula": "((norm_arr + 1.0) / 2.0) * (hu_max - hu_min) + hu_min",
+    "hu_to_norm_formula": "2.0 * ((hu_arr - hu_min) / (hu_max - hu_min)) - 1.0",
+    "body_mask_definition": "reference_hu > -900.0",
+    "outside_body_low_density_mask_definition": "reference_hu <= -900.0"
+  },
+  "frozen_inference_protocol": {
+    "sampler": "DDIM",
+    "num_timesteps": 1000,
+    "num_inference_steps": 50,
+    "step_stride": "uniform_linear",
+    "eta": 0.0,
+    "seed_policy": "deterministic_per_sample",
+    "seed_formula": "seed = 42 + sample_index",
+    "batch_size": 1,
+    "precision": "float32",
+    "device": "cuda:0",
+    "target_gpu": "NVIDIA GeForce GTX 1060 6GB"
+  },
+  "frozen_evaluation_metrics": {
+    "primary_metrics": [
+      {
+        "name": "psnr_body_db",
+        "description": "Peak Signal-to-Noise Ratio evaluated strictly within body mask (> -900 HU)",
+        "domain": "normalized_range_data_range_2.0",
+        "higher_is_better": true
+      },
+      {
+        "name": "mae_body_hu",
+        "description": "Mean Absolute Error in physical Hounsfield Units within body mask",
+        "domain": "physical_HU",
+        "higher_is_better": false
+      },
+      {
+        "name": "contour_mae",
+        "description": "Mean Absolute Error of Sobel gradient magnitude between prediction and reference",
+        "domain": "sobel_gradient_magnitude",
+        "higher_is_better": false
+      }
+    ],
+    "secondary_metrics": [
+      {
+        "name": "ssim_body",
+        "description": "Structural Similarity Index within body mask",
+        "higher_is_better": true
+      },
+      {
+        "name": "mae_low_density_hu",
+        "description": "Mean Absolute Error in physical HU within outside-body / low-density mask (<= -900 HU)",
+        "higher_is_better": false
+      },
+      {
+        "name": "false_contour_rate",
+        "description": "Exploratory metric: Fraction of predicted Sobel edges (> 0.15) > 2 px from true reference edges",
+        "status": "EXPLORATORY_SECONDARY_ONLY",
+        "edge_threshold": 0.15,
+        "tolerance_px": 2,
+        "higher_is_better": false
+      },
+      {
+        "name": "psnr_global_db",
+        "description": "Full-slice Global PSNR",
+        "higher_is_better": true
+      },
+      {
+        "name": "ssim_global",
+        "description": "Full-slice Global SSIM",
+        "higher_is_better": true
+      }
+    ]
+  },
+  "frozen_statistical_protocol": {
+    "resampling_method": "patient_clustered_bootstrap",
+    "cluster_variable": "patient_id",
+    "num_clusters_test": 5,
+    "bootstrap_replicates": 1000,
+    "confidence_interval_level": 0.95,
+    "paired_comparison_definition": "diff = candidate - comparator (evaluated on identical resampled patient clusters)",
+    "unit_of_analysis_warning": "The 100 evaluation pairs represent 50 reference slice locations under two dose conditions across N=5 patients. Statistical tests overstate power if treating 100 pairs as independent."
+  },
+  "downstream_augmentation_matrix": {
+    "task": "Threshold-Derived CT Attenuation Compartment Segmentation (Air \u2264 -900 HU; Low-Attenuation -900 to -200 HU; Soft Tissue -200 to +200 HU; Bone >+200 HU). NOTE: Labels are algorithmically derived from full-dose HU arrays; no expert annotations exist. Task scope is strictly limited to HU band membership, not anatomy-specific segmentation.",
+    "architecture": "DownstreamSegmentationUNet",
+    "trainable_parameters": 1733732,
+    "total_runs": 18,
+    "optimizer_steps_per_run": 5000,
+    "batch_size": 8,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "loss_function": "Combined Dice + Cross-Entropy (equal weighting)",
+    "hu_class_definitions": {
+      "class_0_air": "HU <= -900",
+      "class_1_low_attenuation": "-900 < HU <= -200",
+      "class_2_soft_tissue": "-200 < HU <= +200",
+      "class_3_bone": "HU > +200"
+    },
+    "in_sample_generator_limitation": "Generator models were trained on the same 39 training patients used for downstream augmentation. This is an in-sample application; results are specific to this cohort and cannot be attributed to domain-general restoration quality.",
+    "conditions": [
+      {
+        "condition_id": "COND_1",
+        "name": "real_only",
+        "description": "Real low-dose training images only (39 train patients, 780 pairs). No augmentation.",
+        "generator": null,
+        "generator_checkpoint": null,
+        "synthetic_ratio": 0.0,
+        "total_items_per_epoch": 780,
+        "seeds": [
+          42,
+          43,
+          44
+        ]
+      },
+      {
+        "condition_id": "COND_2",
+        "name": "real_classical",
+        "description": "Real training images + classical NLM-denoised restorations (P1 baseline).",
+        "generator": "P1 NLM",
+        "generator_script": "scripts/phase4/analysis/evaluate_baseline_p1_nlm.py",
+        "generator_script_sha256": "ea25e68b1fb0c6d24d7299c2b02593a0cb70b6b2e4b229b65739407b3afd9e30",
+        "synthetic_ratio": 0.0,
+        "classical_ratio": 1.0,
+        "total_items_per_epoch": 1560,
+        "seeds": [
+          42,
+          43,
+          44
+        ]
+      },
+      {
+        "condition_id": "COND_3",
+        "name": "synth_0.5x_lambda_0.05",
+        "description": "Real training images + 50% (390) synthetic restorations from Model C \u03bb=0.05 Final (1,170 total per epoch).",
+        "generator": "Model C \u03bb=0.05 Final",
+        "generator_checkpoint": "checkpoints/phase4/model_c_lambda_0.05/checkpoint_step_12500.pt",
+        "generator_sha256": "fd66932ae7ae597fb5bf4f889f55aa9aec021f2559878e037c5d2c33f1bc26c8",
+        "synthetic_ratio": 0.5,
+        "total_items_per_epoch": 1170,
+        "seeds": [
+          42,
+          43,
+          44
+        ]
+      },
+      {
+        "condition_id": "COND_4",
+        "name": "synth_1.0x_lambda_0.05",
+        "description": "Real training images + 100% (780) synthetic restorations from Model C \u03bb=0.05 Final (1,560 total per epoch).",
+        "generator": "Model C \u03bb=0.05 Final",
+        "generator_checkpoint": "checkpoints/phase4/model_c_lambda_0.05/checkpoint_step_12500.pt",
+        "generator_sha256": "fd66932ae7ae597fb5bf4f889f55aa9aec021f2559878e037c5d2c33f1bc26c8",
+        "synthetic_ratio": 1.0,
+        "total_items_per_epoch": 1560,
+        "seeds": [
+          42,
+          43,
+          44
+        ]
+      },
+      {
+        "condition_id": "COND_5",
+        "name": "synth_0.5x_lambda_0.00",
+        "description": "Real training images + 50% (390) synthetic restorations from Model C \u03bb=0.00 Final (pure MSE, no contour regularization). Added by Phase 4.8.3 amendment to complete 2x2 factorial generator design.",
+        "generator": "Model C \u03bb=0.00 Final",
+        "generator_checkpoint": "checkpoints/phase4/model_c_lambda_0.00/checkpoint_step_12500.pt",
+        "generator_sha256": "216a1a9819c4b092e605df2fc2626d8b8e49e43d92ed875a429627649b088211",
+        "synthetic_ratio": 0.5,
+        "total_items_per_epoch": 1170,
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "added_by": "phase4_8_3_six_condition_execution_verification",
+        "amendment_date": "2026-11-18"
+      },
+      {
+        "condition_id": "COND_6",
+        "name": "synth_1.0x_lambda_0.00",
+        "description": "Real training images + 100% (780) synthetic restorations from Model C \u03bb=0.00 Final (pure MSE, no contour regularization). Head-to-head comparator against COND_4 (\u03bb=0.05 at 1.0x). Re-indexed from COND_5 in protocol v1.1.0.",
+        "generator": "Model C \u03bb=0.00 Final",
+        "generator_checkpoint": "checkpoints/phase4/model_c_lambda_0.00/checkpoint_step_12500.pt",
+        "generator_sha256": "216a1a9819c4b092e605df2fc2626d8b8e49e43d92ed875a429627649b088211",
+        "synthetic_ratio": 1.0,
+        "total_items_per_epoch": 1560,
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "added_by": "phase4_8_3_six_condition_execution_verification",
+        "amendment_date": "2026-11-18"
+      }
+    ],
+    "evaluation_target": "REAL_VALIDATION_IMAGES_ONLY (<REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID> \u2014 100 pairs, N=5 patient clusters)",
+    "evaluation_metrics": [
+      "mean_dice_macro",
+      "per_class_dice_0_air",
+      "per_class_dice_1_low_atten",
+      "per_class_dice_2_soft_tissue",
+      "per_class_dice_3_bone",
+      "mean_iou_macro",
+      "per_class_iou_0_air",
+      "per_class_iou_1_low_atten",
+      "per_class_iou_2_soft_tissue",
+      "per_class_iou_3_bone",
+      "pixel_accuracy"
+    ],
+    "results_reporting": "Mean \u00b1 std over 3 seeds per condition"
+  }
+}

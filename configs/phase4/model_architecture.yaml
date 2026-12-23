@@ -1,0 +1,107 @@
+# MedRestore Gen — Phase 4.3 Model Architecture & Training Configuration
+# Frozen specification for Models A, B, C and Baselines P1, P2
+
+version: "1.0.0"
+date: "2026-11-15"
+author: "MedRestore Gen Core Architecture Team"
+
+# Hardware and precision policy
+hardware:
+  device: "cuda"
+  gpu_target: "NVIDIA GeForce GTX 1060 6GB"
+  compute_capability: [6, 1]
+  precision: "float32"  # Conservative initial recommendation
+  use_amp: false
+
+# Data representation and canonical CT window
+data:
+  dataset_root: "datasets/processed/phase4_multidose"
+  canonical_hu_window: [-1000.0, 1500.0]
+  norm_range: [-1.0, 1.0]
+  patch_size: 128
+  min_body_fraction: 0.35
+  body_mask_hu_threshold: -900.0
+  eval_full_slice_dim: 512
+  allowed_dose_conditions:
+    - name: "sim_dose_10pct"
+      fraction: 0.10
+      photons_I0: 10000.0
+    - name: "sim_dose_25pct"
+      fraction: 0.25
+      photons_I0: 25000.0
+
+# Backbone architecture specification
+backbone:
+  type: "LightweightUNet"
+  base_channels: 64
+  channel_mult: [1, 2, 4, 4]  # 64 -> 128 -> 256 -> 256
+  time_dim: 128
+  num_res_blocks_per_stage: 1
+  attention_heads: 4
+  norm_groups: 32
+  activation: "SiLU"
+
+# Diffusion parameters (Models A, B, C)
+diffusion:
+  schedule: "linear"
+  num_timesteps: 1000
+  beta_start: 0.0001
+  beta_end: 0.02
+  ddim_inference_steps: 50
+  ddim_eta: 0.0
+
+# Model-specific parameters
+models:
+  model_a:
+    name: "Model A (Conditional DDPM)"
+    domain: "intensity"
+    in_channels: 2
+    out_channels: 1
+    total_params: 8276993
+  model_b:
+    name: "Model B (Conditional Residual DDPM)"
+    domain: "residual"
+    in_channels: 2
+    out_channels: 1
+    total_params: 8276993
+  model_c:
+    name: "Model C (Contour Residual DDPM)"
+    domain: "residual"
+    in_channels: 2
+    out_channels: 1
+    total_params: 8276993
+    contour_loss:
+      lambda_contour: 0.10
+      sobel_eps: 0.000001
+      weighting: "cumulative_signal_variance"  # w(t) = alpha_bar_t
+  baseline_p2:
+    name: "Baseline P2 (Direct-Regression U-Net)"
+    domain: "direct"
+    in_channels: 1
+    out_channels: 1
+    total_params: 8259905
+    loss: "Standard_L1"
+  baseline_p1:
+    name: "Baseline P1 (Non-Local Means Filter)"
+    patch_size: 7
+    patch_distance: 11
+    h_factor: 1.0
+
+# Optimization protocol (Schedule A)
+training:
+  optimizer: "AdamW"
+  lr: 0.0001
+  weight_decay: 0.0001
+  betas: [0.9, 0.999]
+  lr_schedule: "cosine"
+  warmup_steps: 1000
+  min_lr: 0.000001
+  grad_clip_norm: 1.0
+  microbatch_size: 2
+  grad_accum_steps: 8
+  effective_batch_size: 16
+  total_microbatches: 100000
+  total_optimizer_steps: 12500
+  val_check_interval_microbatches: 5000  # Every 625 optimizer steps
+  early_stopping_patience: 5
+  checkpoint_metric: "val_mae_soft_tissue_hu"

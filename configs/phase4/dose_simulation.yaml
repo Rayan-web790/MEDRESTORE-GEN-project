@@ -1,0 +1,60 @@
+# MedRestore Gen — Phase 4.0.1 Projection-Domain Dose Simulation Configuration
+# Simplified 2D parallel-beam Radon transform with Poisson transmission noise
+
+version: "1.0.0"
+date: "2026-11-15"
+author: "MedRestore Gen Core Architecture Team"
+
+# Scope: Pilot validation only (3 TRAIN patients, 3 slices each)
+pilot:
+  split: "train"
+  patients:
+  depth_fractions:
+    - 0.25
+    - 0.50
+    - 0.75
+
+# Physical and Geometric Assumptions (2D Parallel-Beam Approximation)
+geometry:
+  model: "2D Parallel-Beam Radon Transform"
+  num_angles: 360
+  angle_range_deg: [0.0, 180.0]
+  circle_mask: false
+  fbp_filter: "ramp"
+
+attenuation:
+  # Effective linear attenuation coefficient of water at ~120 kVp CT spectrum
+  mu_water_mm: 0.020  # mm^-1 (0.20 cm^-1)
+  # Minimum attenuation threshold (air clamped to 0)
+  min_attenuation: 0.0
+
+noise_model:
+  type: "Poisson Transmission Noise"
+  # Reference incident photon count per ray at 100% full-dose equivalent
+  I0_reference: 100000.0
+  # Simulated dose fractions relative to reference photon counts
+  dose_fractions:
+    dose_25pct:
+      name: "sim_dose_25pct"
+      fraction: 0.25
+      I0: 25000.0
+      description: "25% of reference photon counts (experimental low-dose proxy)"
+    dose_10pct:
+      name: "sim_dose_10pct"
+      fraction: 0.10
+      I0: 10000.0
+      description: "10% of reference photon counts (experimental ultra-low-dose proxy)"
+  # Zero-count detector handling (photon starvation clamp)
+  zero_count_floor: 1.0
+
+calibration:
+  # Calibration mode: compute noiseless Radon -> FBP factor
+  calibrate_scaling: true
+  noiseless_baseline_factor: 1.00806
+
+normalization:
+  canonical_hu_window: [-1000.0, 1500.0]
+  norm_range: [-1.0, 1.0]
+
+reproducibility:
+  random_seed: 42

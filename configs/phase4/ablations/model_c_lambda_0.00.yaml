@@ -1,0 +1,61 @@
+# MedRestore Gen — Phase 4.6 Contour-Weight Ablation Configuration
+# Variant: lambda_contour = 0.00 (Zero Contour Penalty, Pure Residual DDPM)
+
+version: "1.0.0"
+date: "2026-11-17"
+experiment: "phase4_6_ablation_lambda_0.00"
+parent_model: "Model C (Contour-Preserving Residual DDPM)"
+
+model:
+  name: "Model C (lambda=0.00)"
+  architecture: "LightweightUNet"
+  in_channels: 2
+  out_channels: 1
+  base_channels: 64
+  time_dim: 128
+  num_timesteps: 1000
+  trainable_parameters: 8276993
+  domain: "residual_diffusion"
+  target: "clean_residual (x_full - y)"
+  reconstruction: "clip(y + r_hat, -1.0, 1.0)"
+
+loss:
+  type: "ContourWeightedDiffusionLoss"
+  lambda_contour: 0.00
+  formula: "L_total = L_MSE + lambda_contour * alpha_bar_t * L_contour"
+  effective_objective: "Pure Noise MSE (Contour penalty mathematically bypassed)"
+
+dataset:
+  train_split: "train"
+  val_split: "val"
+  train_patients: 39
+  val_patients: 5
+  val_patient_ids: ["<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>"]
+  test_patient_ids_frozen: ["<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>", "<REDACTED_PATIENT_ID>"]
+  test_access: "STRICTLY_PROHIBITED"
+  patch_size: 128
+  min_body_fraction: 0.35
+
+training:
+  device: "cuda"
+  precision: "float32"
+  microbatch_size: 2
+  accum_steps: 8
+  effective_batch_size: 16
+  total_microbatches: 100000
+  total_optimizer_steps: 12500
+  val_interval_microbatches: 5000
+  log_interval_microbatches: 200
+  lr: 0.0001
+  min_lr: 0.000001
+  warmup_microbatches: 1000
+  weight_decay: 0.0001
+  optimizer: "AdamW"
+  betas: [0.9, 0.999]
+  grad_clip_norm: 1.0
+  seed: 42
+
+paths:
+  checkpoint_dir: "checkpoints/phase4/model_c_lambda_0.00"
+  log_dir: "logs/phase4/model_c_lambda_0.00"
+  viz_dir: "reports/phase4_model_development/visualizations/model_c_lambda_0.00"

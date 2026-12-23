@@ -1,0 +1,39 @@
+# Python / PyTorch
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Medical datasets, DICOMs, tensors, and private manifests
+datasets/raw/
+datasets/processed/
+datasets/manifests/*.csv
+*.dcm
+*.nii
+*.nii.gz
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# Credentials, tokens, and authorization grants
+.test_access_token
+.env
+*.pem
+*.key
+configs/phase4/test_access_grant.json
+
+# Logs, checkpoints, experiments, and generated reports
+logs/
+checkpoints/
+experiments/
+reports/
+cache/
+*.log
+*.pdf
+*.rar
+*.zip

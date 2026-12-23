@@ -1,0 +1,1144 @@
+{
+  "protocol_name": "MedRestore Gen \u2014 Phase 4.8 Frozen Evaluation & Experimental Protocol",
+  "protocol_version": "1.4.2-pretest-candidate",
+  "freeze_timestamp_utc": "2026-11-17T23:05:00Z",
+  "amendment_history": [
+    {
+      "version": "1.1.0-amended",
+      "amendment_timestamp_utc": "2026-11-18T00:00:00Z",
+      "amended_by": "phase4_8_1_downstream_experiment_readiness_audit",
+      "changes": [
+        "Added COND_5 (synth_1.0x_lambda_0.00) to downstream_augmentation_matrix for head-to-head comparator between contour-regularized (\u03bb=0.05) and pure-MSE (\u03bb=0.00) generators in downstream segmentation task.",
+        "Added Model A Final and Model B Final SHA-256 hashes and file sizes to frozen_model_registry.",
+        "Updated downstream_augmentation_matrix total runs to 15 (5 conditions \u00d7 3 seeds).",
+        "Corrected task description to threshold-derived CT attenuation compartment segmentation."
+      ]
+    },
+    {
+      "version": "1.2.0-amended",
+      "amendment_timestamp_utc": "2026-11-18T14:20:00Z",
+      "previous_version": "1.1.0-amended",
+      "previous_sha256": "f0e075f5013c4a0c4cacc5ddbc7d3d3b02debbee0a27aab5ea475386c765e5a4",
+      "amended_by": "phase4_8_3_six_condition_execution_verification",
+      "reason": "Phase 4.8.2 audit identified missing factorial condition: Model C \u03bb=0.00 was evaluated at 1.0x only while \u03bb=0.05 was evaluated at 0.5x and 1.0x. Added COND_5 (synth_0.5x_lambda_0.00) and re-indexed COND_6 (synth_1.0x_lambda_0.00) to complete a balanced 2x2 factorial design (\u03bb in {0.05, 0.00} x ratio in {0.5x, 1.0x}) with 18 total runs. Corrected P1 NLM script path to scripts/phase4/analysis/evaluate_baseline_p1_nlm.py. Added per-class and mean IoU metrics.",
+      "changes": [
+        "Added COND_5: synth_0.5x_lambda_0.00 (390 synthetic slices, seeds 42, 43, 44).",
+        "Re-indexed COND_6: synth_1.0x_lambda_0.00 (780 synthetic slices, seeds 42, 43, 44).",
+        "Updated downstream_augmentation_matrix total_runs from 15 to 18.",
+        "Corrected COND_2 generator_script path to scripts/phase4/analysis/evaluate_baseline_p1_nlm.py.",
+        "Added per-class IoU and mean IoU to downstream evaluation metrics list."
+      ]
+    },
+    {
+      "version": "1.3.0-amended",
+      "amendment_timestamp_utc": "2026-11-18T14:40:00Z",
+      "previous_version": "1.2.0-amended",
+      "previous_sha256": "0b144deb95b97db5b2d56da44d52acc56bf82ec45464b3a8c02b204047944f1f",
+      "amended_by": "phase4_8_5_synthetic_data_and_pipeline_integration",
+      "reason": "Resolved COND_2 metadata omission identified in Phase 4.8.4 audit: added explicit total_items_per_epoch: 1560 and classical_ratio: 1.0 to COND_2 (real_classical) to eliminate ambiguity regarding epoch size (780 real + 780 classical slices).",
+      "changes": [
+        "Added total_items_per_epoch: 1560 to COND_2 in downstream_augmentation_matrix.",
+        "Added classical_ratio: 1.0 to COND_2 to explicitly define 1:1 mixture with real training data."
+      ]
+    },
+    {
+      "version": "1.4.0-amended",
+      "amendment_timestamp_utc": "2026-11-18T19:30:00Z",
+      "previous_version": "1.3.0-amended",
+      "previous_sha256": "d47f5baf97f7641d1f54356d90075cb20e0852cbc99d77724f301148fa7ab600",
+      "amended_by": "phase4_8_7_protocol_code_discrepancy_resolution",
+      "reason": "Phase 4.8.6 final downstream training readiness audit returned FAIL on two protocol-to-code discrepancies: (1) COND_2 implemented random geometric flip/rotation instead of the protocol-defined P1 Non-Local Means comparator; (2) COND_3/COND_5 used all 780 synthetic identities (1,560-item pool) instead of the protocol-defined 390 identities (1,170-item pool), and no deterministic selection rule existed to realise the 390-identity pool. The user ruled the frozen protocol authoritative for both and required the implementation to be corrected. The implementation was corrected; this amendment only (a) makes the frozen P1 NLM parameter set and application rule explicit on COND_2 and (b) records the deterministic, patient- and dose-balanced rule by which the 390 identities of COND_3/COND_5 are selected. No presentation budget, metric, split, seed, architecture, optimizer, or threshold definition is changed.",
+      "changes": [
+        "Added COND_2.classical_denoiser: explicit frozen P1 NLM parameter set (patch_size=7, patch_distance=11, h_factor=2.0, fast_mode=true), noise estimator, input range mapping, and the application rule (degraded input only; reference label from the unmodified full-dose slice; no geometric augmentation).",
+        "Added downstream_augmentation_matrix.synthetic_pool_subset_rule defining rule 'balanced_even_slice_v1' for the 390-identity 0.5x pool.",
+        "Added synthetic_pool_size: 390 and synthetic_subset_rule_id: 'balanced_even_slice_v1' to COND_3 and COND_5.",
+        "Added synthetic_pool_size: 780 and synthetic_subset_rule_id: null to COND_4 and COND_6 to state explicitly that the 1.0x conditions use the full physical pool.",
+        "Recorded the selected-identity subset manifest path (datasets/manifests/synthetic_0.5x_subset_390.csv)."
+      ]
+    },
+    {
+      "version": "1.4.1-amended",
+      "amendment_timestamp_utc": "2026-11-19T15:26:52Z",
+      "previous_version": "1.4.0-amended",
+      "previous_sha256": "5778a71e241513a5a93daf372d25bbd928e41fd5eac2675b91dd35a7b96ea0f9",
+      "amended_by": "phase4_8_10_final_protocol_clarification",
+      "reason": "Phase 4.8.9 recorded one open protocol gap: downstream_augmentation_matrix names mean_dice_macro as the checkpoint-selection metric but never states the direction, the selection data, the scope, the tie-break, or what happens to an invalid validation pass. The Phase 4.8.10 brief required that ambiguity be resolved in writing. This amendment records the rule the Phase 4.8.9 executor already implements (maximise mean_dice_macro, selected independently within each condition x seed run on the frozen real-only validation cohort, strict improvement required so an exact tie keeps the earlier step, and an invalid validation pass fails the run). It therefore documents existing behaviour rather than changing it. No presentation budget, condition definition, seed, architecture, optimizer, learning rate, weight decay, loss, metric list, threshold definition, patient split or data identity is modified.",
+      "changes": [
+        "Added downstream_augmentation_matrix.checkpoint_selection recording metric=mean_dice_macro, direction=maximize, evaluation_data (frozen real-only validation cohort, 100 pairs, N=5), scope=per_run, cadence, tie_break=earliest_step_wins, invalid_metric_handling, and the recording/distinction of best vs final checkpoints.",
+        "Bumped protocol_version from 1.4.0-amended to 1.4.1-amended and appended this entry to amendment_history."
+      ],
+      "clarification_only": true
+    },
+    {
+      "version": "1.4.2-pretest-candidate",
+      "amendment_timestamp_utc": "2026-11-20T09:00:00Z",
+      "previous_version": "1.4.1-amended",
+      "previous_sha256": "74f637ac3f40a00fb269373549eae39cbe01280011e6d6d9f342ba6f7438b05e",
+      "amended_by": "phase4_11_5_protocol_reconciliation",
+      "status": "CANDIDATE_NOT_FROZEN",
+      "reason": "Phase 4.11.4 connected the evaluation code to the real validation cohort and reported several places where the frozen v1.4.1-amended text does not state what the implemented pipeline actually does: the corrected body-PSNR estimator and its statuses, the reflection-padded FCR grid, the unresolved seed-index convention, the five unenumerated pairwise contrasts and their Holm family, the distinction between the validation checkpoint-selection metric and the patient-balanced test estimand, timing and K=5 sampling-variability procedures, and the scope of the fixed-segmenter pseudo-label experiment. This candidate records those facts so they can be reviewed and frozen deliberately. It changes no checkpoint, split, manifest, metric threshold, training configuration, or data identity.",
+      "changes": [
+        "Added corrected_restoration_metrics defining body-mask PSNR with perfect/empty statuses, body MAE/RMSE, global PSNR/SSIM, ssim_bgfilled, ssim_body_windowed, outside-body HU MAE/RMSE, and contour MAE, and the separate storage rule for corrected values.",
+        "Added false_contour_rate_sensitivity_grid fixing reflection-padded Sobel boundaries and the 3x3 threshold/tolerance grid, with the legacy zero-padded grid retained under a distinct key.",
+        "Added evaluation_cohort_and_test_isolation restating the frozen cohorts, the explicit manifest attachment and the prohibition on test access.",
+        "Added evaluation_arms enumerating 4 restoration checkpoints plus NLM, the 18 downstream checkpoints, and the 6-arm fixed-segmenter restoration utility experiment.",
+        "Added aggregation_and_missing_data fixing patient-level equal weighting, explicit failure rows, complete-case pairing and no imputation.",
+        "Added checkpoint_registry_and_verification naming the registry source, counts, digest and per-load SHA-256 verification.",
+        "Added evaluation_seed_protocol resolving the exact seed formula, index convention, baseline seed 42, subset invariance and the K=5 replicate offsets.",
+        "Added inference_settings_addendum recording CUDA-only execution, FP32, batch size 1, DDIM 50 steps at eta=0, and the measurement protocol for timing and K=5 sampling variability.",
+        "Added confirmatory_and_exploratory_statistics enumerating the five contrasts and all 15 hypotheses, and stating that the two-sided exact sign-flip p-value floor is 0.0625 with five patient clusters, so no confirmatory p<0.05 claim is possible.",
+        "Added checkpoint_selection_vs_test_estimand separating the frozen validation selection metric from the patient-balanced test estimand.",
+        "Added pseudo_label_task_scope limiting interpretation of the fixed-segmenter experiment to transfer on HU-threshold-derived pseudo-labels.",
+        "Added output_isolation_and_safeguards and code_reconciliation_map.",
+        "Added pretest_checklist with per-requirement status.",
+        "Bumped protocol_version to 1.4.2-pretest-candidate and set status CANDIDATE_NOT_FROZEN. No frozen section was edited."
+      ],
+      "freeze_note": "Not frozen. Requires explicit user approval to freeze."
+    }
+  ],
+  "status": "CANDIDATE_NOT_FROZEN",
+  "authoritative_patient_splits": {
+    "train_patient_ids": [],
+    "train_patient_count": 39,
+    "validation_patient_ids": [],
+    "validation_patient_count": 5,
+    "test_patient_ids": [],
+    "test_patient_count": 5,
+    "test_isolation_rule": "ZERO_PIXEL_ACCESS_ENFORCED_UNTIL_MANUAL_USER_AUTHORIZATION"
+  },
+  "authoritative_manifests": {
+    "patient_split_csv": {
+      "path": "datasets/manifests/patient_split.csv",
+      "sha256": "dcf5ac6717399c1ddcf148e2e5baa2ca622407a00759f4398253204c9f6ab787"
+    },
+    "dataset_manifest_csv": {
+      "path": "datasets/processed/phase4_multidose/dataset_manifest.csv",
+      "sha256": "ba41200fbb1fb49f293b9aa267f2901306debf0eae5413e3b095a4dcfea12cf8"
+    }
+  },
+  "frozen_model_registry": {
+    "primary_generative_model": {
+      "model_id": "model_c_lambda_0.05_final",
+      "role": "Primary Generative Candidate (Restoration & Downstream Augmentation)",
+      "architecture": "ModelC_ContourResidualDDPM",
+      "checkpoint_path": "checkpoints/phase4/model_c_lambda_0.05/checkpoint_step_12500.pt",
+      "sha256": "fd66932ae7ae597fb5bf4f889f55aa9aec021f2559878e037c5d2c33f1bc26c8",
+      "file_size_bytes": 99509155,
+      "microbatches": 100000,
+      "optimizer_steps": 12500,
+      "trainable_parameters": 8276993,
+      "lambda_contour": 0.05,
+      "precision": "float32"
+    },
+    "nominal_diffusion_comparator": {
+      "model_id": "model_c_lambda_0.10_final",
+      "role": "Nominal Generative Reference (Historical Phase 4 Specification)",
+      "architecture": "ModelC_ContourResidualDDPM",
+      "checkpoint_path": "checkpoints/phase4/model_c/checkpoint_step_12500.pt",
+      "sha256": "90fab8330d4312ed2fa982ea2299b38e6f6bf0e85c3f3ed653d9fe7c0f810c91",
+      "file_size_bytes": 99509155,
+      "microbatches": 100000,
+      "optimizer_steps": 12500,
+      "trainable_parameters": 8276993,
+      "lambda_contour": 0.1,
+      "precision": "float32"
+    },
+    "direct_regression_baseline": {
+      "model_id": "baseline_p2_final",
+      "role": "Best Pixel-Restoration Baseline (Conditional Mean Fidelity Upper Bound)",
+      "architecture": "BaselineP2_DirectRegressionUNet",
+      "checkpoint_path": "checkpoints/phase4/baseline_p2/checkpoint_step_12500.pt",
+      "sha256": "3ec883e0201907dd66fa01a5903a56b79ba226be13e4173e58ecb39b5357a339",
+      "file_size_bytes": 99304123,
+      "microbatches": 100000,
+      "optimizer_steps": 12500,
+      "trainable_parameters": 8259905,
+      "loss_function": "StandardL1",
+      "precision": "float32"
+    },
+    "historical_model_inventory": {
+      "model_a_final": {
+        "model_id": "model_a_final",
+        "role": "Phase 4 Historical Baseline \u2014 Model A",
+        "checkpoint_path": "checkpoints/phase4/model_a/checkpoint_step_12500.pt",
+        "sha256": "f809de3bcb90bace801d2dc36de2b144983c79e222861f239e35e22911512b83",
+        "file_size_bytes": 99508171,
+        "microbatches": 100000,
+        "optimizer_steps": 12500
+      },
+      "model_b_final": {
+        "model_id": "model_b_final",
+        "role": "Phase 4 Historical Baseline \u2014 Model B",
+        "checkpoint_path": "checkpoints/phase4/model_b/checkpoint_step_12500.pt",
+        "sha256": "5b08088e899848cea3db20a8becdfa35ee5be29cfaf985fbbd80d895ebb3235b",
+        "file_size_bytes": 99508171,
+        "microbatches": 100000,
+        "optimizer_steps": 12500
+      }
+    },
+    "ablation_sensitivity_comparators": {
+      "lambda_0.00_final": {
+        "model_id": "model_c_lambda_0.00_final",
+        "role": "Pure MSE Residual DDPM Ablation (No Contour Regularization)",
+        "checkpoint_path": "checkpoints/phase4/model_c_lambda_0.00/checkpoint_step_12500.pt",
+        "sha256": "216a1a9819c4b092e605df2fc2626d8b8e49e43d92ed875a429627649b088211",
+        "lambda_contour": 0.0
+      },
+      "lambda_0.20_final": {
+        "model_id": "model_c_lambda_0.20_final",
+        "role": "High Contour Regularization Sensitivity Ablation",
+        "checkpoint_path": "checkpoints/phase4/model_c_lambda_0.20/checkpoint_step_12500.pt",
+        "sha256": "918c0bd08b74a15e4a9e4b3ba4396ab8f93b6f2864cecd44ada557727e27c4da",
+        "lambda_contour": 0.2
+      }
+    }
+  },
+  "frozen_preprocessing_and_normalization": {
+    "hu_clamping_min": -1000.0,
+    "hu_clamping_max": 1500.0,
+    "normalization_range": [
+      -1.0,
+      1.0
+    ],
+    "norm_to_hu_formula": "((norm_arr + 1.0) / 2.0) * (hu_max - hu_min) + hu_min",
+    "hu_to_norm_formula": "2.0 * ((hu_arr - hu_min) / (hu_max - hu_min)) - 1.0",
+    "body_mask_definition": "reference_hu > -900.0",
+    "outside_body_low_density_mask_definition": "reference_hu <= -900.0"
+  },
+  "frozen_inference_protocol": {
+    "sampler": "DDIM",
+    "num_timesteps": 1000,
+    "num_inference_steps": 50,
+    "step_stride": "uniform_linear",
+    "eta": 0.0,
+    "seed_policy": "deterministic_per_sample",
+    "seed_formula": "seed = 42 + sample_index",
+    "batch_size": 1,
+    "precision": "float32",
+    "device": "cuda:0",
+    "target_gpu": "NVIDIA GeForce GTX 1060 6GB"
+  },
+  "frozen_evaluation_metrics": {
+    "primary_metrics": [
+      {
+        "name": "psnr_body_db",
+        "description": "Peak Signal-to-Noise Ratio evaluated strictly within body mask (> -900 HU)",
+        "domain": "normalized_range_data_range_2.0",
+        "higher_is_better": true
+      },
+      {
+        "name": "mae_body_hu",
+        "description": "Mean Absolute Error in physical Hounsfield Units within body mask",
+        "domain": "physical_HU",
+        "higher_is_better": false
+      },
+      {
+        "name": "contour_mae",
+        "description": "Mean Absolute Error of Sobel gradient magnitude between prediction and reference",
+        "domain": "sobel_gradient_magnitude",
+        "higher_is_better": false
+      }
+    ],
+    "secondary_metrics": [
+      {
+        "name": "ssim_body",
+        "description": "Structural Similarity Index within body mask",
+        "higher_is_better": true
+      },
+      {
+        "name": "mae_low_density_hu",
+        "description": "Mean Absolute Error in physical HU within outside-body / low-density mask (<= -900 HU)",
+        "higher_is_better": false
+      },
+      {
+        "name": "false_contour_rate",
+        "description": "Exploratory metric: Fraction of predicted Sobel edges (> 0.15) > 2 px from true reference edges",
+        "status": "EXPLORATORY_SECONDARY_ONLY",
+        "edge_threshold": 0.15,
+        "tolerance_px": 2,
+        "higher_is_better": false
+      },
+      {
+        "name": "psnr_global_db",
+        "description": "Full-slice Global PSNR",
+        "higher_is_better": true
+      },
+      {
+        "name": "ssim_global",
+        "description": "Full-slice Global SSIM",
+        "higher_is_better": true
+      }
+    ]
+  },
+  "frozen_statistical_protocol": {
+    "resampling_method": "patient_clustered_bootstrap",
+    "cluster_variable": "patient_id",
+    "num_clusters_test": 5,
+    "bootstrap_replicates": 1000,
+    "confidence_interval_level": 0.95,
+    "paired_comparison_definition": "diff = candidate - comparator (evaluated on identical resampled patient clusters)",
+    "unit_of_analysis_warning": "The 100 evaluation pairs represent 50 reference slice locations under two dose conditions across N=5 patients. Statistical tests overstate power if treating 100 pairs as independent."
+  },
+  "downstream_augmentation_matrix": {
+    "task": "Threshold-Derived CT Attenuation Compartment Segmentation (Air \u2264 -900 HU; Low-Attenuation -900 to -200 HU; Soft Tissue -200 to +200 HU; Bone >+200 HU). NOTE: Labels are algorithmically derived from full-dose HU arrays; no expert annotations exist. Task scope is strictly limited to HU band membership, not anatomy-specific segmentation.",
+    "architecture": "DownstreamSegmentationUNet",
+    "trainable_parameters": 1733732,
+    "total_runs": 18,
+    "optimizer_steps_per_run": 5000,
+    "batch_size": 8,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "loss_function": "Combined Dice + Cross-Entropy (equal weighting)",
+    "hu_class_definitions": {
+      "class_0_air": "HU <= -900",
+      "class_1_low_attenuation": "-900 < HU <= -200",
+      "class_2_soft_tissue": "-200 < HU <= +200",
+      "class_3_bone": "HU > +200"
+    },
+    "in_sample_generator_limitation": "Generator models were trained on the same 39 training patients used for downstream augmentation. This is an in-sample application; results are specific to this cohort and cannot be attributed to domain-general restoration quality.",
+    "synthetic_pool_subset_rule": {
+      "rule_id": "balanced_even_slice_v1",
+      "applies_to": [
+        "COND_3",
+        "COND_5"
+      ],
+      "source_pool_size": 780,
+      "pool_size": 390,
+      "selection": "For each of the 39 training patients, order the 10 unique source slice indices in ascending numeric order and retain those at even positions (0,2,4,6,8), i.e. 5 slices per patient. Retain both dose conditions (sim_dose_10pct, sim_dose_25pct) for the retained slices, giving 10 source identities per patient and 390 source identities in total.",
+      "determinism": "Depends only on patient id, slice index and dose label. Independent of generator variant (lambda=0.05 vs lambda=0.00), random seed (42/43/44), and any restoration-quality or downstream-performance measurement.",
+      "balance": {
+        "patients": 39,
+        "identities_per_patient": 10,
+        "slices_per_patient": 5,
+        "dose_10pct_identities": 195,
+        "dose_25pct_identities": 195
+      },
+      "preserves_full_pool": "All 780 physical synthetic files per generator remain on disk and are used in full by the 1.0x conditions (COND_4, COND_6).",
+      "subset_manifest": "datasets/manifests/synthetic_0.5x_subset_390.csv"
+    },
+    "conditions": [
+      {
+        "condition_id": "COND_1",
+        "name": "real_only",
+        "description": "Real low-dose training images only (39 train patients, 780 pairs). No augmentation.",
+        "generator": null,
+        "generator_checkpoint": null,
+        "synthetic_ratio": 0.0,
+        "total_items_per_epoch": 780,
+        "seeds": [
+          42,
+          43,
+          44
+        ]
+      },
+      {
+        "condition_id": "COND_2",
+        "name": "real_classical",
+        "description": "Real training images + classical NLM-denoised restorations (P1 baseline).",
+        "generator": "P1 NLM",
+        "generator_script": "scripts/phase4/analysis/evaluate_baseline_p1_nlm.py",
+        "generator_script_sha256": "ea25e68b1fb0c6d24d7299c2b02593a0cb70b6b2e4b229b65739407b3afd9e30",
+        "classical_denoiser": {
+          "method": "Non-Local Means",
+          "implementation": "scripts/phase4/models/variants.py::BaselineP1_NonLocalMeans.denoise_slice",
+          "library": "scikit-image 0.26.0 (skimage.restoration.denoise_nl_means)",
+          "patch_size": 7,
+          "patch_distance": 11,
+          "h_factor": 2.0,
+          "fast_mode": true,
+          "noise_estimator": "skimage.restoration.estimate_sigma (PyWavelets 1.10.0)",
+          "input_range_mapping": "[-1,1] -> [0,1] -> NLM -> [-1,1] (clipped to [-1,1])",
+          "applied_to": "degraded low-dose training input only",
+          "label_source": "original full-dose reference slice (unmodified)",
+          "geometric_augmentation": "none",
+          "parameter_provenance": "h_factor=2.0 and the remaining settings were selected on validation data only, as documented in scripts/phase4/analysis/evaluate_baseline_p1_nlm.py; never retuned on the held-out test cohort."
+        },
+        "synthetic_ratio": 0.0,
+        "classical_ratio": 1.0,
+        "total_items_per_epoch": 1560,
+        "seeds": [
+          42,
+          43,
+          44
+        ]
+      },
+      {
+        "condition_id": "COND_3",
+        "name": "synth_0.5x_lambda_0.05",
+        "description": "Real training images + 50% (390) synthetic restorations from Model C \u03bb=0.05 Final (1,170 total per epoch).",
+        "generator": "Model C \u03bb=0.05 Final",
+        "generator_checkpoint": "checkpoints/phase4/model_c_lambda_0.05/checkpoint_step_12500.pt",
+        "generator_sha256": "fd66932ae7ae597fb5bf4f889f55aa9aec021f2559878e037c5d2c33f1bc26c8",
+        "synthetic_ratio": 0.5,
+        "total_items_per_epoch": 1170,
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "synthetic_pool_size": 390,
+        "synthetic_subset_rule_id": "balanced_even_slice_v1"
+      },
+      {
+        "condition_id": "COND_4",
+        "name": "synth_1.0x_lambda_0.05",
+        "description": "Real training images + 100% (780) synthetic restorations from Model C \u03bb=0.05 Final (1,560 total per epoch).",
+        "generator": "Model C \u03bb=0.05 Final",
+        "generator_checkpoint": "checkpoints/phase4/model_c_lambda_0.05/checkpoint_step_12500.pt",
+        "generator_sha256": "fd66932ae7ae597fb5bf4f889f55aa9aec021f2559878e037c5d2c33f1bc26c8",
+        "synthetic_ratio": 1.0,
+        "total_items_per_epoch": 1560,
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "synthetic_pool_size": 780,
+        "synthetic_subset_rule_id": null
+      },
+      {
+        "condition_id": "COND_5",
+        "name": "synth_0.5x_lambda_0.00",
+        "description": "Real training images + 50% (390) synthetic restorations from Model C \u03bb=0.00 Final (pure MSE, no contour regularization). Added by Phase 4.8.3 amendment to complete 2x2 factorial generator design.",
+        "generator": "Model C \u03bb=0.00 Final",
+        "generator_checkpoint": "checkpoints/phase4/model_c_lambda_0.00/checkpoint_step_12500.pt",
+        "generator_sha256": "216a1a9819c4b092e605df2fc2626d8b8e49e43d92ed875a429627649b088211",
+        "synthetic_ratio": 0.5,
+        "total_items_per_epoch": 1170,
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "added_by": "phase4_8_3_six_condition_execution_verification",
+        "amendment_date": "2026-11-18",
+        "synthetic_pool_size": 390,
+        "synthetic_subset_rule_id": "balanced_even_slice_v1"
+      },
+      {
+        "condition_id": "COND_6",
+        "name": "synth_1.0x_lambda_0.00",
+        "description": "Real training images + 100% (780) synthetic restorations from Model C \u03bb=0.00 Final (pure MSE, no contour regularization). Head-to-head comparator against COND_4 (\u03bb=0.05 at 1.0x). Re-indexed from COND_5 in protocol v1.1.0.",
+        "generator": "Model C \u03bb=0.00 Final",
+        "generator_checkpoint": "checkpoints/phase4/model_c_lambda_0.00/checkpoint_step_12500.pt",
+        "generator_sha256": "216a1a9819c4b092e605df2fc2626d8b8e49e43d92ed875a429627649b088211",
+        "synthetic_ratio": 1.0,
+        "total_items_per_epoch": 1560,
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "added_by": "phase4_8_3_six_condition_execution_verification",
+        "amendment_date": "2026-11-18",
+        "synthetic_pool_size": 780,
+        "synthetic_subset_rule_id": null
+      }
+    ],
+    "evaluation_target": "REAL_VALIDATION_IMAGES_ONLY (<REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID> \u2014 100 pairs, N=5 patient clusters)",
+    "evaluation_metrics": [
+      "mean_dice_macro",
+      "per_class_dice_0_air",
+      "per_class_dice_1_low_atten",
+      "per_class_dice_2_soft_tissue",
+      "per_class_dice_3_bone",
+      "mean_iou_macro",
+      "per_class_iou_0_air",
+      "per_class_iou_1_low_atten",
+      "per_class_iou_2_soft_tissue",
+      "per_class_iou_3_bone",
+      "pixel_accuracy"
+    ],
+    "results_reporting": "Mean \u00b1 std over 3 seeds per condition",
+    "checkpoint_selection": {
+      "metric": "mean_dice_macro",
+      "direction": "maximize",
+      "direction_rationale": "Dice similarity increases with segmentation overlap, so a larger mean_dice_macro denotes a better checkpoint. Minimising it would select the worst model in the run.",
+      "evaluation_data": "REAL_VALIDATION_IMAGES_ONLY (<REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID>, <REDACTED_PATIENT_ID> - 100 slice/dose pairs, N=5 patient clusters), full resolution, no augmentation, identical cohort for every condition and seed. Synthetic, NLM-denoised and training images never contribute to selection.",
+      "scope": "per_run",
+      "scope_statement": "Selection is performed independently inside each condition x seed run against that run's own validation curve. No cross-run or cross-seed value contributes to checkpoint selection; cross-seed aggregation happens only after every run has finished, and only on the recorded best-checkpoint metrics.",
+      "cadence": "every 500 optimizer steps and at the final optimizer step (5000)",
+      "tie_break": {
+        "rule": "earliest_step_wins",
+        "statement": "A checkpoint replaces the current best only on strict improvement (metric > current best). On exact equality the earlier optimizer step is retained, so selection is deterministic and independent of evaluation order or floating-point summation order.",
+        "origin": "Records the behaviour implemented in Phase 4.8.9; this amendment introduces no behavioural change."
+      },
+      "invalid_metric_handling": "A validation pass that lacks any protocol metric, or that yields a non-finite value for any protocol metric, is a hard run failure (TrainingError, nonzero exit). Such a pass is never considered for selection, is never written as the best checkpoint, and cannot satisfy the final-step validation requirement. A run with no valid selection pass cannot be marked complete.",
+      "recording": {
+        "best": "best_checkpoint.pt, plus best_metrics.json (best_step, best_value, the full protocol metric set, per-patient mean/std, patient-clustered bootstrap CI) and run_manifest.json.best with the checkpoint SHA-256.",
+        "final": "final_checkpoint.pt, always written at the final optimizer step and recorded separately in run_manifest.json.final with its SHA-256. The final checkpoint is NOT a fallback for a failed selection.",
+        "distinction": "best_checkpoint.pt answers 'which step scored highest on mean_dice_macro'; final_checkpoint.pt answers 'what the model looks like after the full 40,000-presentation budget'. They coincide only when the last validation pass is also the best."
+      }
+    }
+  },
+  "candidate_metadata": {
+    "status": "CANDIDATE_NOT_FROZEN",
+    "frozen": false,
+    "test_authorized": false,
+    "requires_explicit_user_approval_before_freezing": true,
+    "requires_explicit_user_approval_before_test_access": true,
+    "supersedes_if_and_only_if_frozen": "1.4.1-amended",
+    "created_by": "phase4_11_5_protocol_reconciliation",
+    "created_utc": "2026-11-20T09:00:00Z",
+    "frozen_predecessor_path": "configs/phase4/frozen_evaluation_protocol.json",
+    "frozen_predecessor_sha256": "74f637ac3f40a00fb269373549eae39cbe01280011e6d6d9f342ba6f7438b05e",
+    "statement": "This document is a candidate amendment. It is not frozen, it does not replace v1.4.1-amended, and it does not authorize any test access."
+  },
+  "corrected_restoration_metrics": {
+    "replaces_estimator_note": "The frozen protocol names psnr_body_db but does not define the estimator. Historical reports set non-body pixels to -1.0 before the MSE; that leaks background agreement into a body metric. Corrected values here are stored separately and never overwrite historical outputs.",
+    "data_range": 2.0,
+    "body_mask_definition": "reference_hu > -900.0",
+    "outside_body_mask_definition": "reference_hu <= -900.0",
+    "normalization_to_hu": "((norm + 1) / 2) * 1500 + (-1000)",
+    "metrics": {
+      "psnr_body_mse_db": {
+        "formula": "10 * log10(data_range^2 / MSE(pred, ref) restricted to body mask)",
+        "direction": "higher_is_better",
+        "statuses": [
+          "ok",
+          "perfect",
+          "empty_body_mask"
+        ],
+        "perfect_rule": "MSE == 0 within the body mask -> status 'perfect'; PSNR is not set to a synthetic finite cap",
+        "empty_rule": "no body pixels -> status 'empty_body_mask'; no PSNR is invented"
+      },
+      "mae_body_hu": {
+        "formula": "mean(|pred_hu - ref_hu|) within body mask",
+        "direction": "lower_is_better"
+      },
+      "rmse_body_hu": {
+        "formula": "sqrt(mean((pred_hu - ref_hu)^2)) within body mask",
+        "direction": "lower_is_better"
+      },
+      "psnr_global_db": {
+        "formula": "10 * log10(data_range^2 / MSE over the full slice)",
+        "direction": "higher_is_better"
+      },
+      "ssim_global": {
+        "formula": "SSIM over the full slice, data_range 2.0",
+        "direction": "higher_is_better"
+      },
+      "ssim_body": {
+        "status": "NOT DEFINED BY FROZEN PROTOCOL",
+        "resolution": "superseded by the two explicit variants below; no value is reported under the ambiguous name"
+      },
+      "ssim_bgfilled": {
+        "formula": "SSIM on the full slice with non-body pixels replaced by the reference background value",
+        "direction": "higher_is_better"
+      },
+      "ssim_body_windowed": {
+        "formula": "SSIM restricted to a window around the body mask; reported as optional",
+        "direction": "higher_is_better",
+        "optional": true
+      },
+      "mae_outside_body_hu": {
+        "formula": "mean(|pred_hu - ref_hu|) where reference_hu <= -900",
+        "direction": "lower_is_better"
+      },
+      "rmse_outside_body_hu": {
+        "formula": "sqrt(mean((pred_hu - ref_hu)^2)) where reference_hu <= -900",
+        "direction": "lower_is_better"
+      },
+      "contour_mae_sobel": {
+        "formula": "mean(|Sobel(pred) - Sobel(ref)|) with reflection-padded boundaries",
+        "direction": "lower_is_better"
+      }
+    },
+    "storage_rule": "Corrected values are written only under the phase-specific corrected output directory (logs/phase4/phase4_11_4_validation_smoke/ and any later phase directory). Historical CSVs and reports are never rewritten, and corrected and legacy estimators are never merged into one table."
+  },
+  "false_contour_rate_sensitivity_grid": {
+    "definition": "Fraction of predicted Sobel edge pixels (magnitude > threshold) that lie more than tolerance pixels away from any reference Sobel edge pixel (magnitude > threshold).",
+    "boundary_policy": "reflect",
+    "boundary_rationale": "Zero padding creates a synthetic high-gradient frame at the slice border, which inflates both reference and predicted edge sets. Reflection padding removes that artefact.",
+    "thresholds": [
+      0.1,
+      0.15,
+      0.2
+    ],
+    "tolerances_px": [
+      1,
+      2,
+      3
+    ],
+    "grid_cells": 9,
+    "primary_cell": {
+      "threshold": 0.15,
+      "tolerance_px": 2
+    },
+    "status": "EXPLORATORY_SECONDARY_ONLY",
+    "legacy_key": "legacy_false_contour_rate_grid",
+    "legacy_definition": "The frozen protocol's zero-padded definition at threshold 0.15 and tolerance 2 px, retained for continuity with earlier reports and stored under a key that cannot be confused with the corrected grid.",
+    "reporting_rule": "Report the full 3x3 grid, never a single selected cell."
+  },
+  "evaluation_cohort_and_test_isolation": {
+    "validation_patients": [],
+    "test_patients": [],
+    "test_slice_inventory_is_metadata_only": true,
+    "attachment_rule": "Every evaluation dataset is constructed from the authoritative manifest with an explicit split and an explicit patient list, after verifying the manifest SHA-256. There is no split fallback, no globbing, no directory scan and no inference of split from file names.",
+    "test_access_rule": "No test shard, tensor, pixel, label, DICOM or derived statistic may be opened until the user grants explicit test access in a separate phase. Test access is not granted by this document.",
+    "test_inventory": {},
+    "inventory_note": "Recorded for isolation checks only; these indices were not used to load data in this phase."
+  },
+  "evaluation_arms": {
+    "restoration": {
+      "checkpoints": [
+        "A",
+        "C_lambda_0.05",
+        "C_lambda_0.10",
+        "P2"
+      ],
+      "classical": [
+        "NLM"
+      ],
+      "total_arms": 5,
+      "role": {
+        "A": "unconditional diffusion baseline",
+        "C_lambda_0.05": "primary generative candidate",
+        "C_lambda_0.10": "nominal generative reference",
+        "P2": "direct-regression pixel baseline",
+        "NLM": "classical non-local-means denoiser"
+      },
+      "rule": "Fixed checkpoints only; no model selection, adaptation or early stopping on any evaluated split."
+    },
+    "downstream_augmentation": {
+      "conditions": [
+        "real_only",
+        "real_classical",
+        "synth_0.5x_lambda_0.00",
+        "synth_0.5x_lambda_0.05",
+        "synth_1.0x_lambda_0.00",
+        "synth_1.0x_lambda_0.05"
+      ],
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "checkpoints": 18,
+      "matrix": "6 conditions x 3 seeds = 18 frozen best checkpoints",
+      "role": "Compares segmentation trained with real, classical and synthetic augmentation under the frozen downstream matrix."
+    },
+    "restoration_utility": {
+      "arms": [
+        "noisy",
+        "nlm",
+        "P2",
+        "A",
+        "C_lambda_0.05",
+        "C_lambda_0.10"
+      ],
+      "arm_label_note": "Arm labels are the experiment-matrix identifiers; reports display 'nlm' as NLM.",
+      "segmenter": {
+        "condition": "real_only",
+        "seed": 42
+      },
+      "total_arms": 6,
+      "rule": "One fixed segmenter for every arm; identical samples; never retrained or selected."
+    }
+  },
+  "aggregation_and_missing_data": {
+    "restoration": {
+      "unit": "one sample = one (patient, slice, dose) row",
+      "patient_aggregation": "per-patient mean of valid slice metrics, then equal-weight mean across patients",
+      "failure_handling": "explicit row with status and failure_reason; never imputed or dropped silently"
+    },
+    "segmentation": {
+      "confusion_accumulation": "per patient across all evaluated slices before any Dice/IoU computation",
+      "patient_balanced_estimand": "equal-weight mean of per-patient macro Dice; slices are not resampled",
+      "pooled_secondary": "separate cohort-summed confusion matrix, reported as a distinct quantity",
+      "missing_patient_handling": "excluded and counted (n_patients_missing); no imputation; a fully failed arm reports null pooled values with n_patients=0",
+      "absent_class_rule": "a class absent from both reference and prediction in a patient scores Dice 1.0 for that patient, matching the training-time convention"
+    },
+    "pairing": {
+      "rule": "paired differences computed only on keys valid in both arms, then averaged within patient",
+      "no_imputation": true,
+      "reported": [
+        "n_pairs",
+        "planned_pairs",
+        "pair_deviation",
+        "missing_patients",
+        "n_patient_clusters"
+      ]
+    }
+  },
+  "checkpoint_registry_and_verification": {
+    "source": "scripts/phase4/evaluation/checkpoint_registry.py",
+    "no_discovery": "No checkpoint is found by globbing, by directory listing or by picking whichever file exists.",
+    "restoration_checkpoints": 4,
+    "downstream_checkpoints": 18,
+    "total": 22,
+    "sha256_algorithm": "SHA-256 over the raw checkpoint file bytes",
+    "verification": {
+      "when": "before every load, and once per phase as a full registry sweep",
+      "on_mismatch": "fail closed with a ModelAdapterError; no fallback checkpoint is tried",
+      "on_missing_file": "fail closed; no substitution"
+    },
+    "registry_digest_sha256": "e92211ee6d8d63b70c888118cd512148f88b41a2d42e8222a754032932306397",
+    "registry_digest_canonicalization": "sha256 of JSON with sort_keys=True and separators=(',',':') over {'restoration': {arm: [path, sha256]}, 'downstream': {'<condition>|<seed>': [path, sha256]}}"
+  },
+  "evaluation_seed_protocol": {
+    "key": "composite key (patient_id, slice_index, dose_condition)",
+    "rank_definition": "r(key) is the 0-based position of key in the lexicographic sort of the unique composite keys of the evaluated split, ordered by patient_id, then numeric slice_index, then dose_condition string. The manifest adapter sorts records with exactly this key, so adapter index i equals r for the frozen cohort.",
+    "baseline_seed": 42,
+    "inference_seed": "seed(key) = 42 + r(key)",
+    "subset_invariance": "r is defined over the FULL sorted key set of the evaluated split. Callers must build the seed map from the complete adapter record list and then select the rows to evaluate; building the map from a subset would renumber it. The runners follow this rule: they build the map from adapter.records (all 100 validation rows) before applying sample_indices.",
+    "uncertainty_replicate_seed": "seed(key, j) = 42 + r(key) + 1000 * j for j = 0..K-1, K = 5",
+    "uncertainty_collision_check": "j=0 reproduces the sample's own inference seed by design. For j>=1 the seeds lie in [1042, 4141] and cannot collide with any base seed in [42, 141] or with another (sample, replicate) pair, because 1000 exceeds the 100-point base range.",
+    "timing_seed": 42,
+    "training_seeds": [
+      42,
+      43,
+      44
+    ],
+    "training_seed_scope": "downstream training seeds are registry constants and are independent of r",
+    "device_seeding": "torch.manual_seed(seed) and torch.cuda.manual_seed_all(seed) before each call; deterministic DDIM with eta=0",
+    "resolved_ambiguity": "Phase 4.11.4 observed that the uncertainty path used 42 + sample_index while restoration used the key-ranked map. Because the adapter sorts records with the same key and index i equals r over the full cohort, these are the same number. v1.4.2 states the rank form as normative and the index form as equivalent shorthand, valid only when the index is the full-cohort adapter index."
+  },
+  "inference_settings_addendum": {
+    "device": "cuda:0",
+    "cuda_required": true,
+    "cpu_fallback": "none; absence of CUDA is a hard failure",
+    "precision": "float32",
+    "batch_size": 1,
+    "sampler": "DDIM",
+    "num_inference_steps": 50,
+    "num_timesteps": 1000,
+    "eta": 0.0,
+    "timing": {
+      "scope": "model-only inference latency; data loading and metrics excluded",
+      "warmup_calls": 3,
+      "measured_calls": 5,
+      "synchronization": "torch.cuda.synchronize before and after each measured GPU call",
+      "reported": [
+        "median_sec",
+        "iqr_sec",
+        "mean_sec",
+        "sd_sec"
+      ],
+      "nlm": "timed separately on CPU single-thread; never compared directly with GPU latency"
+    },
+    "uncertainty": {
+      "model": "C_lambda_0.05",
+      "k": 5,
+      "outputs": [
+        "mean map",
+        "pixelwise SD map with ddof=1",
+        "std_mean"
+      ],
+      "terminology": "stochastic sampling variability under initial-latent perturbation",
+      "calibrated_predictive_uncertainty": false,
+      "interpretation_limit": "measures sampler variability only; it is not an error bar on restoration quality"
+    }
+  },
+  "confirmatory_and_exploratory_statistics": {
+    "co_primary_metrics": [
+      "psnr_body_mse_db",
+      "mae_body_hu",
+      "contour_mae_sobel"
+    ],
+    "contrasts": [
+      {
+        "candidate": "A",
+        "comparator": "P2"
+      },
+      {
+        "candidate": "C_lambda_0.05",
+        "comparator": "P2"
+      },
+      {
+        "candidate": "C_lambda_0.10",
+        "comparator": "P2"
+      },
+      {
+        "candidate": "C_lambda_0.05",
+        "comparator": "A"
+      },
+      {
+        "candidate": "C_lambda_0.10",
+        "comparator": "C_lambda_0.05"
+      }
+    ],
+    "hypothesis_family_size": 15,
+    "hypotheses": [
+      {
+        "candidate": "A",
+        "comparator": "P2",
+        "metric": "psnr_body_mse_db",
+        "direction": "higher_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "A",
+        "comparator": "P2",
+        "metric": "mae_body_hu",
+        "direction": "lower_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "A",
+        "comparator": "P2",
+        "metric": "contour_mae_sobel",
+        "direction": "lower_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.05",
+        "comparator": "P2",
+        "metric": "psnr_body_mse_db",
+        "direction": "higher_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.05",
+        "comparator": "P2",
+        "metric": "mae_body_hu",
+        "direction": "lower_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.05",
+        "comparator": "P2",
+        "metric": "contour_mae_sobel",
+        "direction": "lower_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.10",
+        "comparator": "P2",
+        "metric": "psnr_body_mse_db",
+        "direction": "higher_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.10",
+        "comparator": "P2",
+        "metric": "mae_body_hu",
+        "direction": "lower_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.10",
+        "comparator": "P2",
+        "metric": "contour_mae_sobel",
+        "direction": "lower_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.05",
+        "comparator": "A",
+        "metric": "psnr_body_mse_db",
+        "direction": "higher_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.05",
+        "comparator": "A",
+        "metric": "mae_body_hu",
+        "direction": "lower_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.05",
+        "comparator": "A",
+        "metric": "contour_mae_sobel",
+        "direction": "lower_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.10",
+        "comparator": "C_lambda_0.05",
+        "metric": "psnr_body_mse_db",
+        "direction": "higher_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.10",
+        "comparator": "C_lambda_0.05",
+        "metric": "mae_body_hu",
+        "direction": "lower_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      },
+      {
+        "candidate": "C_lambda_0.10",
+        "comparator": "C_lambda_0.05",
+        "metric": "contour_mae_sobel",
+        "direction": "lower_is_better",
+        "effect": "mean patient-level difference, candidate minus comparator"
+      }
+    ],
+    "patient_level_unit": "patient_id",
+    "principal_reporting_quantities": [
+      "the five per-patient effects for every contrast and metric",
+      "the equal-weight mean patient effect and its sample SD",
+      "an exploratory 95% patient-clustered percentile bootstrap interval (1000 replicates, resampling patients)"
+    ],
+    "test": {
+      "name": "exact two-sided paired sign-flip",
+      "patterns": 32,
+      "definition": "T_s = mean(s_i * d_i) over s in {-1,+1}^5; p = #{|T_s| >= |T_obs|} / 32",
+      "minimum_attainable_p": 0.0625,
+      "minimum_attainable_p_derivation": "The smallest nonzero two-sided p occurs when the observed mean equals its maximum and only the all-+1 and all--1 patterns reach it: 2/32 = 0.0625. With any zero or tied effect the floor is larger.",
+      "zeros_rule": "zero differences reduce the distinct pattern count and raise the floor",
+      "interpretation": "With five patient clusters no confirmatory p<0.05 claim is attainable. The sign-flip p-value is descriptive and must never be reported as statistically significant at alpha=0.05."
+    },
+    "multiplicity": {
+      "method": "Holm step-down over the 15 metric-by-contrast hypotheses",
+      "status": "EXPLORATORY",
+      "statement": "Holm adjustment is applied for descriptive ranking only. Because the raw floor is 0.0625, no adjusted value can support a confirmatory claim; adjusted p-values are labelled exploratory and are never described as significant.",
+      "distinction": "Confirmatory inference is not attempted in this evaluation. Any number of exploratory intervals or adjusted p-values does not create confirmatory evidence."
+    },
+    "bootstrap": {
+      "method": "patient-clustered percentile bootstrap",
+      "replicates": 1000,
+      "level": 0.95,
+      "resampling_unit": "patient",
+      "label": "exploratory patient-clustered bootstrap interval (N=5)",
+      "warning": "with five clusters the interval is wide and unstable; its width is the honest limit of the design"
+    },
+    "unit_of_analysis_warning": "Records are slices x doses within patients. Slices are repeated measurements, not independent observations; all uncertainty statements cluster on patient.",
+    "reporting_language_rules": [
+      "never write 'significant', 'confirmed' or 'p < 0.05'",
+      "always report the five patient effects alongside any summary",
+      "always label intervals and adjusted p-values exploratory"
+    ]
+  },
+  "checkpoint_selection_vs_test_estimand": {
+    "checkpoint_selection": {
+      "split": "val",
+      "metric": "mean_dice_macro",
+      "computation": "mean of the four per-class Dice values computed from the summed confusion matrix over the whole real-only validation cohort; pixel-weighted across slices, not patient-balanced",
+      "role": "selects best_checkpoint.pt inside each condition x seed training run",
+      "test_data_used": false,
+      "direction": "maximize",
+      "tie_break": "earliest_step_wins",
+      "recorded_alongside": "patient_mean_dice_macro and its patient-clustered bootstrap interval, stored but not used for selection"
+    },
+    "test_estimand": {
+      "split": "test",
+      "metric": "patient_balanced_macro_dice",
+      "computation": "per-patient confusion matrix accumulated over that patient's evaluated test slices, per-patient macro Dice, then equal-weight mean across the five test patients",
+      "role": "the reported effect for every downstream comparison",
+      "relationship_to_selection": "The selection metric and the test estimand are different functionals of the same underlying Dice. A checkpoint chosen by maximising the pooled validation metric is not guaranteed to maximise the patient-balanced test estimand. This is a stated limitation, not something the test analysis can correct."
+    },
+    "prohibition": "Selection never uses test data, and the test estimand never feeds back into selection."
+  },
+  "pseudo_label_task_scope": {
+    "labels": "HU-threshold-derived four-class compartment pseudo-labels (air <= -900; low attenuation -900..-200; soft tissue -200..+200; bone > +200)",
+    "no_expert_annotation": true,
+    "what_it_measures": "how well a frozen segmenter, trained once on real full-dose images, transfers to each restoration arm's output when the target is an algorithmically derived HU band map",
+    "what_it_does_not_measure": [
+      "clinical segmentation performance",
+      "anatomical organ delineation",
+      "radiologist agreement",
+      "diagnostic utility"
+    ],
+    "additional_limit": "The segmenter is trained on the same 39 training patients whose synthetic images appear in the augmentation arms, so this is an in-sample generator application and not a domain-generalisation result.",
+    "reporting_rule": "Describe results as pseudo-label transfer, never as segmentation accuracy in a clinical sense."
+  },
+  "output_isolation_and_safeguards": {
+    "separate_directories": {
+      "restoration": "logs/phase4/phase4_11_4_validation_smoke/",
+      "downstream_segmentation": "logs/phase4/phase4_11_4_validation_smoke/segmentation_downstream/",
+      "restoration_utility": "logs/phase4/phase4_11_4_validation_smoke/segmentation_utility/",
+      "rule": "each experiment writes its own per-sample/per-patient CSV, per-condition CSV and summary JSON; directories are never shared"
+    },
+    "fail_closed": [
+      "manifest SHA-256 mismatch aborts before any row is read",
+      "requested split must match the shard's recorded split",
+      "stored tensors must be float32 and in [-1,1]; no silent cast",
+      "unknown dose condition or dose-fraction mismatch aborts",
+      "checkpoint SHA-256 mismatch or missing file aborts before weight loading",
+      "missing CUDA aborts when CUDA is required",
+      "non-finite model output or metric input aborts",
+      "a failed sample produces an explicit failure row, never a substituted value"
+    ],
+    "test_access_guards": [
+      "validation-only constructor deletes any caller-supplied split or patient list",
+      "test runner requires an explicit grant object and is not executed in this phase"
+    ],
+    "historical_immutability": "No historical CSV, report, checkpoint, manifest or split is rewritten by evaluation code."
+  },
+  "code_reconciliation_map": {
+    "dataset_adapter": {
+      "path": "scripts/phase4/evaluation/real_data_adapter.py",
+      "symbols": [
+        "ManifestDatasetAdapter",
+        "validation_adapter"
+      ]
+    },
+    "model_adapter": {
+      "path": "scripts/phase4/evaluation/model_adapters.py",
+      "symbols": [
+        "load_restoration_model",
+        "run_restoration_model",
+        "NLMAdapter",
+        "load_segmentation_model",
+        "run_segmentation_model",
+        "verify_all_registry_hashes"
+      ]
+    },
+    "metrics": {
+      "path": "scripts/phase4/evaluation/metrics_corrected.py",
+      "symbols": [
+        "corrected_restoration_metrics",
+        "psnr_body_mse_db",
+        "false_contour_rate_grid",
+        "legacy_false_contour_rate_grid",
+        "outside_body_hu_metrics",
+        "ssim_bgfilled",
+        "ssim_body_windowed"
+      ]
+    },
+    "runner": {
+      "path": "scripts/phase4/evaluation/validation_runner.py",
+      "symbols": [
+        "run_restoration_validation",
+        "run_segmentation_validation",
+        "run_restoration_utility_validation",
+        "measure_model_only_latency",
+        "measure_nlm_latency",
+        "run_uncertainty_validation"
+      ]
+    },
+    "registry": {
+      "path": "scripts/phase4/evaluation/checkpoint_registry.py",
+      "symbols": [
+        "RESTORATION_CHECKPOINTS",
+        "DOWNSTREAM_CHECKPOINTS",
+        "RESTORATION_UTILITY_SEG_CHECKPOINT",
+        "verify_registry_hashes"
+      ]
+    },
+    "statistics": {
+      "path": "scripts/phase4/evaluation/statistical_plan.py",
+      "symbols": [
+        "PAIRWISE_CONTRASTS",
+        "CO_PRIMARY_METRICS",
+        "HOLM_FAMILY_SIZE",
+        "SIGN_FLIP_MIN_P",
+        "hypothesis_family"
+      ]
+    },
+    "sign_flip": {
+      "path": "scripts/phase4/evaluation/sign_flip.py",
+      "symbols": [
+        "exact_paired_sign_flip"
+      ]
+    },
+    "paired_analysis": {
+      "path": "scripts/phase4/evaluation/paired_analysis.py",
+      "symbols": [
+        "paired_complete_case",
+        "summarize_arm"
+      ]
+    },
+    "segmentation_experiment": {
+      "path": "scripts/phase4/evaluation/segmentation_experiment.py",
+      "symbols": [
+        "downstream_matrix",
+        "restoration_utility_matrix",
+        "PSEUDO_LABEL_DISCLAIMER"
+      ]
+    },
+    "protocol_tests": {
+      "path": "scripts/phase4/tests/test_protocol_v142_candidate.py",
+      "symbols": [
+        "test_candidate_matches_statistical_plan",
+        "test_seed_rank_is_subset_invariant"
+      ]
+    }
+  },
+  "pretest_checklist": [
+    {
+      "id": "C1",
+      "requirement": "Corrected restoration metrics defined and implemented",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C2",
+      "requirement": "Reflection-padded FCR grid with legacy grid preserved",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C3",
+      "requirement": "Exact validation cohort and test inventory documented without access",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C4",
+      "requirement": "Restoration, downstream and utility arms enumerated",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C5",
+      "requirement": "Patient-level aggregation and missing-data rules fixed",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C6",
+      "requirement": "Checkpoint registry and SHA-256 verification documented",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C7",
+      "requirement": "Exact seed formula resolved and tested",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C8",
+      "requirement": "Five contrasts and 15 hypotheses enumerated",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C9",
+      "requirement": "Sign-flip p-value floor of 0.0625 stated with no p<0.05 claim",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C10",
+      "requirement": "Selection metric vs patient-balanced test estimand separated",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C11",
+      "requirement": "Pseudo-label experiment scope limited in writing",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C12",
+      "requirement": "Corrected validation outputs isolated from historical results",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C13",
+      "requirement": "Synthetic protocol and seed tests added and passing",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C14",
+      "requirement": "Timing and K=5 variability protocols specified",
+      "status": "COMPLETE"
+    },
+    {
+      "id": "C15",
+      "requirement": "Freeze v1.4.2-pretest-candidate",
+      "status": "REQUIRES EXPLICIT APPROVAL"
+    },
+    {
+      "id": "C16",
+      "requirement": "Authorize test access and test execution",
+      "status": "REQUIRES EXPLICIT APPROVAL"
+    },
+    {
+      "id": "C17",
+      "requirement": "Fix confirmatory inference at N=5 (floor 0.0625)",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "C18",
+      "requirement": "Run full 100-sample validation restoration pass",
+      "status": "BLOCKED"
+    }
+  ]
+}
