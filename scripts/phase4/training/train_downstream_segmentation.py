@@ -385,17 +385,19 @@ def resolve_downstream_config(protocol: Dict[str, Any]) -> Dict[str, Any]:
 
     splits = protocol["authoritative_patient_splits"]
     for key, expected_set, count_key in (
-        ("train_patient_ids", TRAIN_PATIENTS, "train_patients_count"),
-        ("validation_patient_ids", VAL_PATIENTS, "validation_patients_count"),
-        ("test_patient_ids", TEST_PATIENTS, "test_patients_count"),
+        ("train_patient_ids", TRAIN_PATIENTS, "train_patient_count"),
+        ("validation_patient_ids", VAL_PATIENTS, "validation_patient_count"),
+        ("test_patient_ids", TEST_PATIENTS, "test_patient_count"),
     ):
         proto_ids = [x for x in splits.get(key, []) if x and x != "<REDACTED_PATIENT_ID>"]
         if proto_ids:
             _require(set(proto_ids) == expected_set, f"Protocol {key} do not match local split")
-        else:
-            _require(len(expected_set) > 0, f"Local split for {key} is empty")
-            if count_key in splits:
-                _require(len(expected_set) == int(splits[count_key]), f"Local split count mismatch for {key}")
+        _require(count_key in splits, f"Protocol is missing required count key '{count_key}'")
+        _require(len(expected_set) > 0, f"Local split for {key} is empty")
+        _require(
+            len(expected_set) == int(splits[count_key]),
+            f"Local split count ({len(expected_set)}) does not match protocol {count_key} ({splits[count_key]})",
+        )
     _require(not (TRAIN_PATIENTS & VAL_PATIENTS)
              and not (TRAIN_PATIENTS & TEST_PATIENTS)
              and not (VAL_PATIENTS & TEST_PATIENTS),
